@@ -41,6 +41,11 @@ import {
   RIDER_MODERN_PARTS,
 } from './visual/characters/rig/cyclist-rig'
 import {
+  CreatureSpriteActor,
+  SHIBA_SHEET_SPEC,
+  createCreaturePartBundleSpec,
+} from './visual/characters/animation/creature-sprite-actor'
+import {
   TERRAIN_SCREEN_SPAN,
   TERRAIN_MAX_ELEV_PX,
   getWorkoutProgress,
@@ -115,6 +120,8 @@ export class ChaseScene extends PIXI.Container {
   private riderModernTextures: LoadedPartTextures | null = null
   private chaserRunSprite!:  PIXI.AnimatedSprite
   private chaserAtkSprite!:  PIXI.AnimatedSprite
+  private chaserModernActor: CreatureSpriteActor | null = null
+  private chaserModernTextures: LoadedPartTextures | null = null
 
   private sweatParticles: SweatParticle[] = []
   private sweatTimer:     number = 0
@@ -301,11 +308,16 @@ export class ChaseScene extends PIXI.Container {
       }
     }
 
-    // Modern Mode 專屬：載入 Pilot A Player Rider Cyclist Rig 拆件（Retro Mode 絕不載入）
+    // Modern Mode 專屬：載入 Pilot A (Rider) 與 Pilot B (Shiba) 新素材（Retro Mode 絕不載入）
     if (style === 'modern') {
       this.riderModernTextures = await loadModernPartBundle(RIDER_MODERN_PARTS)
+      this.chaserModernTextures =
+        this.chaseTheme.id === 'shiba'
+          ? await loadModernPartBundle(createCreaturePartBundleSpec(SHIBA_SHEET_SPEC))
+          : null
     } else {
       this.riderModernTextures = null
+      this.chaserModernTextures = null
     }
   }
 
@@ -357,6 +369,8 @@ export class ChaseScene extends PIXI.Container {
   private _clearLayers() {
     this.riderRig?.destroy()
     this.riderRig = null
+    this.chaserModernActor?.destroy()
+    this.chaserModernActor = null
     this.modernVisual?.destroy()
     this.modernVisual = null
     this.retroWorld?.destroy()
@@ -427,6 +441,9 @@ export class ChaseScene extends PIXI.Container {
   }
 
   private _chaserDisplayH(): number {
+    if (this.chaserModernActor) {
+      return this.chaserModernActor.getVisualHeight()
+    }
     return this.chaseTheme.chaser.displayHeight * this.chaseTheme.chaser.scaleMul
   }
 
@@ -1344,6 +1361,29 @@ export class ChaseScene extends PIXI.Container {
   private _buildChaser() {
     const cfg = this.chaseTheme.chaser
     const style = this.sessionStyle
+    const groundY = this._groundY()
+    const animMul = this.chaseTheme.behavior.animSpeedMul
+
+    // Modern Mode 優先使用 Pilot B CreatureSpriteActor（shiba；Retro Mode 嚴格走原路徑）
+    if (
+      style === 'modern' &&
+      this.modernVisual &&
+      this.chaseTheme.id === 'shiba' &&
+      this.chaserModernTextures
+    ) {
+      const targetH = resolveTargetDisplayHeight('shiba', this.modernVisual.safeArea)
+      this.chaserModernActor = new CreatureSpriteActor(
+        SHIBA_SHEET_SPEC,
+        this.chaserModernTextures,
+        targetH,
+        animMul,
+      )
+      this.chaserModernActor.applyLighting(this.modernVisual.lighting)
+      this.chaserModernActor.root.y = groundY
+      this.gameLayer.addChild(this.chaserModernActor.root)
+      return
+    }
+
     const baseTexture = PIXI.Assets.get(cfg.assetAlias) as PIXI.Texture
 
     // 復古路徑缺檔回落現代 sheet 時改用 modern 幀
@@ -1368,9 +1408,6 @@ export class ChaseScene extends PIXI.Container {
     if (style === 'retro' && avgH <= 64) {
       this.chaserBaseScale = Math.max(1, Math.round(this.chaserBaseScale))
     }
-
-    const groundY = this._groundY()
-    const animMul = this.chaseTheme.behavior.animSpeedMul
 
     for (const s of [this.chaserRunSprite, this.chaserAtkSprite]) {
       s.animationSpeed = (9 / 60) * animMul
@@ -1613,7 +1650,7 @@ export class ChaseScene extends PIXI.Container {
 
     this._updateChaserX(dt)
     this._updateRider(progress, dt, speed * 80)
-    this._updateChaser()
+    this._updateChaser(dt, speed * 80)
     this._updateAmbientFx(dt)
     this._updateShake(dt)
     this._updateSweat(dt)
@@ -1635,7 +1672,9 @@ export class ChaseScene extends PIXI.Container {
     } else if (this.riderSprite) {
       this.riderSprite.y = this.riderNervSprite.y = gy
     }
-    if (this.chaserRunSprite) {
+    if (this.chaserModernActor) {
+      this.chaserModernActor.root.y = this._groundYAt(this.chaserScreenX)
+    } else if (this.chaserRunSprite) {
       const cy = this._groundYAt(this.chaserScreenX)
       this.chaserRunSprite.y = this.chaserAtkSprite.y = cy
     }
@@ -1716,12 +1755,40 @@ export class ChaseScene extends PIXI.Container {
     this.riderNervSprite.rotation = tilt
   }
 
-  private _updateChaser() {
+  private _updateChaser(dt: number, roadSpeedPxPerSec: number) {
     const ds = this.state.dogState
     const showAtk = this.state.isDanger
       || ds === 'returning'
       || (ds === 'chasing' && this.state.isNervous && this.state.distance < 18)
     const groundY = this._groundYAt(this.chaserScreenX)
+    const chaserP = this._progressAtScreenX(this.chaserScreenX)
+    const grade = this._getTerrainGrade(chaserP)
+    const tilt = Math.max(-0.12, Math.min(0.12, -grade * 0.04))
+    const visible = this.chaserScreenX > -140 && ds !== 'resting'
+
+    // Modern Mode Pilot B CreatureSpriteActor（沿用完全相同的攻擊觸發與可見性邏輯）
+    if (this.chaserModernActor && this.modernVisual) {
+      this.chaserModernActor.root.x = this.chaserScreenX
+      this.chaserModernActor.root.y = groundY
+      this.chaserModernActor.root.rotation = tilt
+      this.chaserModernActor.root.visible = visible
+      this.chaserModernActor.setAnimState(showAtk ? 'attack' : 'run')
+      this.chaserModernActor.update({
+        dt,
+        elapsed: this.elapsed,
+        roadSpeedPxPerSec,
+        cadenceRpm: this.state.currentCadence,
+        powerRatio: this.state.powerRatio,
+        terrainGrade: grade,
+        isNervous: this.state.isNervous,
+        isDanger: this.state.isDanger,
+        dogState: ds,
+        quality: this.modernVisual.quality,
+        lighting: this.modernVisual.lighting,
+      })
+      return
+    }
+
     const animMul = this.chaseTheme.behavior.animSpeedMul
 
     this.chaserRunSprite.x = this.chaserAtkSprite.x = this.chaserScreenX
@@ -1732,8 +1799,6 @@ export class ChaseScene extends PIXI.Container {
     this.chaserRunSprite.scale.set(scale)
     this.chaserAtkSprite.scale.set(scale)
 
-    const chaserP = this._progressAtScreenX(this.chaserScreenX)
-    const tilt = Math.max(-0.12, Math.min(0.12, -this._getTerrainGrade(chaserP) * 0.04))
     this.chaserRunSprite.rotation = tilt
     this.chaserAtkSprite.rotation = tilt
 
@@ -1746,7 +1811,6 @@ export class ChaseScene extends PIXI.Container {
     const sprite = showAtk ? this.chaserAtkSprite : this.chaserRunSprite
     sprite.animationSpeed = animSpeed
 
-    const visible = this.chaserScreenX > -140 && ds !== 'resting'
     this.chaserRunSprite.visible = visible && !showAtk
     this.chaserAtkSprite.visible = visible && showAtk
   }

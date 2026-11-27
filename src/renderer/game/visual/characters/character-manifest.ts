@@ -79,7 +79,7 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
     shortName: '柴犬',
     tier: 'S',
     rigType: 'creature_sheet',
-    modernAssetPath: null,
+    modernAssetPath: 'assets/characters/modern/shiba',
     sourceAsset: 'assets/dog.png',
     targetDisplayHeight: 160,
     aspectRatio: 1.28,
