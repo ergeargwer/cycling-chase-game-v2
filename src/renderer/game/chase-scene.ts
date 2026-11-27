@@ -28,51 +28,45 @@ import {
 } from './visual-style'
 import { loadTextureWithFallback } from './asset-loader'
 import { RetroParallaxWorld } from './retro-parallax'
+import {
+  getLegacyFramesCopy,
+  resolveTargetDisplayHeight,
+} from './visual/characters/character-config'
+import {
+  loadModernPartBundle,
+  type LoadedPartTextures,
+} from './visual/characters/assets/modern-character-assets'
+import {
+  CyclistRig,
+  RIDER_MODERN_PARTS,
+} from './visual/characters/rig/cyclist-rig'
+import {
+  TERRAIN_SCREEN_SPAN,
+  TERRAIN_MAX_ELEV_PX,
+  getWorkoutProgress,
+  getTerrainHeight,
+  getTerrainLabel,
+  getTerrainGrade,
+  progressAtScreenX,
+} from './visual/modern/terrain-model'
+import {
+  createModernVisualSession,
+  type ModernVisualSession,
+} from './visual/modern/modern-renderer-boundary'
 
-// ── 地形資料 ─────────────────────────────────────────────
+// ── 場景常數（地形數學已抽離至 visual/modern/terrain-model.ts）──
 
-interface TerrainSegment {
-  start: number
-  end: number
-  h0: number
-  h1: number
-  label: string
-}
-
-const TERRAIN_PROFILE: TerrainSegment[] = [
-  { start: 0.00, end: 0.20, h0: 0.28, h1: 0.28, label: '平路' },
-  { start: 0.20, end: 0.40, h0: 0.28, h1: 0.55, label: '緩上坡' },
-  { start: 0.40, end: 0.55, h0: 0.55, h1: 0.92, label: '陡上坡' },
-  { start: 0.55, end: 0.75, h0: 0.92, h1: 0.22, label: '下坡' },
-  { start: 0.75, end: 1.00, h0: 0.22, h1: 0.26, label: '平路' },
-]
-
-const TERRAIN_SCREEN_SPAN = 0.10
-const TERRAIN_MAX_ELEV_PX = 96
-const FREE_RIDE_TERRAIN_CYCLE_SEC = 20 * 60
 const MINIMAP_W = 200
 const MINIMAP_H = 58
 const MINIMAP_PAD_X = 10
 
-const MODERN_RIDER_NORMAL_FRAMES: FrameRect[] = [
-  { x: 14,   y: 61,  w: 228, h: 232 },
-  { x: 270,  y: 61,  w: 227, h: 232 },
-  { x: 526,  y: 61,  w: 228, h: 232 },
-  { x: 782,  y: 61,  w: 228, h: 232 },
-  { x: 1038, y: 61,  w: 228, h: 232 },
-  { x: 1295, y: 61,  w: 227, h: 231 },
-]
-const MODERN_RIDER_NERVOUS_FRAMES: FrameRect[] = [
-  { x: 14,   y: 361, w: 227, h: 232 },
-  { x: 270,  y: 361, w: 227, h: 232 },
-  { x: 526,  y: 361, w: 228, h: 232 },
-  { x: 782,  y: 361, w: 227, h: 232 },
-  { x: 1038, y: 361, w: 228, h: 232 },
-  { x: 1294, y: 361, w: 228, h: 232 },
-]
+// 騎士現代幀格統一由 visual/characters/character-manifest.ts 管理
+const _riderLegacy = getLegacyFramesCopy('rider')
+const MODERN_RIDER_NORMAL_FRAMES: FrameRect[] = _riderLegacy.primary
+const MODERN_RIDER_NERVOUS_FRAMES: FrameRect[] = _riderLegacy.secondary
 
 const SWEAT_W = 176, SWEAT_H = 192, SWEAT_COLS = 8
-const MODERN_RIDER_DISPLAY_H = 320
+const MODERN_RIDER_DISPLAY_H = _riderLegacy.displayHeight
 const ROAD_TOP_RATIO  = 0.60
 const GROUND_IN_ROAD  = 0.50
 const RIDER_X_RATIO   = 0.78
@@ -117,6 +111,8 @@ export class ChaseScene extends PIXI.Container {
 
   private riderSprite!:      PIXI.AnimatedSprite
   private riderNervSprite!:  PIXI.AnimatedSprite
+  private riderRig:          CyclistRig | null = null
+  private riderModernTextures: LoadedPartTextures | null = null
   private chaserRunSprite!:  PIXI.AnimatedSprite
   private chaserAtkSprite!:  PIXI.AnimatedSprite
 
@@ -157,6 +153,8 @@ export class ChaseScene extends PIXI.Container {
   /** 復古多層視差（規格 L0–L4）；缺檔時為 null，回落 Graphics 背景 */
   private retroWorld: RetroParallaxWorld | null = null
   private useRetroWorld = false
+  /** 現代視覺設計系統邊界實例（Retro Mode 下固定為 null，嚴格隔離） */
+  private modernVisual: ModernVisualSession | null = null
 
   constructor(
     app: PIXI.Application,
@@ -180,6 +178,7 @@ export class ChaseScene extends PIXI.Container {
   get themeId(): string { return this.chaseTheme.id }
   get theme(): ChaseTheme { return this.chaseTheme }
   get visualStyle(): VisualStyle { return this.sessionStyle }
+  get modernVisualSession(): ModernVisualSession | null { return this.modernVisual }
 
   /** 切換主題（需再呼叫 load() 才重建場景）；風格取自 GameState */
   setTheme(themeId: string) {
@@ -199,6 +198,14 @@ export class ChaseScene extends PIXI.Container {
     this.useRetroWorld = false
     this.retroWorld?.destroy()
     this.retroWorld = null
+
+    // Modern / Retro 嚴格邊界：僅 modern 模式建立 ModernVisualSession
+    this.modernVisual = createModernVisualSession(
+      this.sessionStyle,
+      this.chaseTheme.id,
+      this.app.screen.width,
+      this.app.screen.height,
+    )
 
     if (this.sessionStyle === 'retro') {
       // 復古：優先規格路徑的 tile / mid / props 視差層
@@ -293,6 +300,13 @@ export class ChaseScene extends PIXI.Container {
         tex.source.scaleMode = scaleMode
       }
     }
+
+    // Modern Mode 專屬：載入 Pilot A Player Rider Cyclist Rig 拆件（Retro Mode 絕不載入）
+    if (style === 'modern') {
+      this.riderModernTextures = await loadModernPartBundle(RIDER_MODERN_PARTS)
+    } else {
+      this.riderModernTextures = null
+    }
   }
 
   /** 載入素材；primary 失敗時可選 fallback（見 asset-loader） */
@@ -341,6 +355,10 @@ export class ChaseScene extends PIXI.Container {
   }
 
   private _clearLayers() {
+    this.riderRig?.destroy()
+    this.riderRig = null
+    this.modernVisual?.destroy()
+    this.modernVisual = null
     this.retroWorld?.destroy()
     this.retroWorld = null
     this.useRetroWorld = false
@@ -375,57 +393,28 @@ export class ChaseScene extends PIXI.Container {
   }
 
   private _getWorkoutProgress(): number {
-    const finite = this.state.plan.segments.filter(s => s.durationMin < 999)
-    const totalMin = finite.reduce((a, s) => a + s.durationMin, 0)
-    if (totalMin <= 0) {
-      const t = this.state.totalElapsedSec % FREE_RIDE_TERRAIN_CYCLE_SEC
-      return t / FREE_RIDE_TERRAIN_CYCLE_SEC
-    }
-    return Math.max(0, Math.min(1, this.state.totalElapsedSec / (totalMin * 60)))
-  }
-
-  private _smoothstep(t: number): number {
-    const x = Math.max(0, Math.min(1, t))
-    return x * x * (3 - 2 * x)
+    return getWorkoutProgress(this.state.plan.segments, this.state.totalElapsedSec)
   }
 
   private _getTerrainHeight(progress: number): number {
-    const p = Math.max(0, Math.min(1, progress))
-    const segs = TERRAIN_PROFILE
-    if (p <= segs[0].start) return segs[0].h0
-    if (p >= segs[segs.length - 1].end) return segs[segs.length - 1].h1
-
-    for (const seg of segs) {
-      if (p >= seg.start && p <= seg.end) {
-        const t = (p - seg.start) / Math.max(1e-6, seg.end - seg.start)
-        const e = this._smoothstep(t)
-        return seg.h0 + (seg.h1 - seg.h0) * e
-      }
-    }
-    return segs[segs.length - 1].h1
+    return getTerrainHeight(progress)
   }
 
   private _getTerrainLabel(progress: number): string {
-    const p = Math.max(0, Math.min(1, progress))
-    for (const seg of TERRAIN_PROFILE) {
-      if (p >= seg.start && p <= seg.end) return seg.label
-    }
-    return TERRAIN_PROFILE[TERRAIN_PROFILE.length - 1].label
+    return getTerrainLabel(progress)
   }
 
   private _getTerrainGrade(progress: number): number {
-    const eps = 0.008
-    const h0 = this._getTerrainHeight(progress - eps)
-    const h1 = this._getTerrainHeight(progress + eps)
-    return (h1 - h0) / (2 * eps)
+    return getTerrainGrade(progress)
   }
 
   private _progressAtScreenX(screenX: number): number {
-    const W = this.app.screen.width
-    const riderX = this._riderX()
-    const base = this._getWorkoutProgress()
-    return Math.max(0, Math.min(1,
-      base + ((screenX - riderX) / Math.max(1, W)) * TERRAIN_SCREEN_SPAN))
+    return progressAtScreenX(
+      screenX,
+      this.app.screen.width,
+      this._riderX(),
+      this._getWorkoutProgress(),
+    )
   }
 
   private _groundYAt(screenX: number): number {
@@ -1295,6 +1284,20 @@ export class ChaseScene extends PIXI.Container {
 
   private _buildRider() {
     const style = this.sessionStyle
+    const groundY = this._groundY()
+    const riderX  = this._riderX()
+
+    // Modern Mode 優先使用 Pilot A CyclistRig（Retro Mode 嚴格走原路徑）
+    if (style === 'modern' && this.modernVisual && this.riderModernTextures) {
+      const targetH = resolveTargetDisplayHeight('rider', this.modernVisual.safeArea)
+      this.riderRig = new CyclistRig('rider', this.riderModernTextures, targetH)
+      this.riderRig.applyLighting(this.modernVisual.lighting)
+      this.riderRig.root.x = riderX
+      this.riderRig.root.y = groundY
+      this.gameLayer.addChild(this.riderRig.root)
+      return
+    }
+
     const alias = styleAssetAlias(style, 'rider')
     const baseTexture = PIXI.Assets.get(alias) as PIXI.Texture
     const frames = this._riderFrames()
@@ -1315,8 +1318,6 @@ export class ChaseScene extends PIXI.Container {
     if (style === 'retro' && !usingModernSheet) {
       this.riderBaseScale = Math.max(1, Math.round(this.riderBaseScale))
     }
-    const groundY = this._groundY()
-    const riderX  = this._riderX()
 
     for (const s of [this.riderSprite, this.riderNervSprite]) {
       s.animationSpeed = 8 / 60
@@ -1590,10 +1591,12 @@ export class ChaseScene extends PIXI.Container {
 
     this._redrawRoadSurface(progress)
 
-    // 復古視差世界（L0–L4 依 PARALLAX_SPEED）
+    // 復古視差世界（L0–L4 依 PARALLAX_SPEED）；現代視覺系統獨立更新
     if (this.useRetroWorld && this.retroWorld) {
       this.retroWorld.setGroundY(this._baseGroundY())
       this.retroWorld.update(roadDelta, (x) => this._groundYAt(x))
+    } else if (this.modernVisual) {
+      this.modernVisual.update(dt, roadDelta)
     }
 
     this.roadDashes.forEach((d, i) => {
@@ -1609,7 +1612,7 @@ export class ChaseScene extends PIXI.Container {
     }
 
     this._updateChaserX(dt)
-    this._updateRider(progress)
+    this._updateRider(progress, dt, speed * 80)
     this._updateChaser()
     this._updateAmbientFx(dt)
     this._updateShake(dt)
@@ -1627,7 +1630,9 @@ export class ChaseScene extends PIXI.Container {
       this.lampSprites[i].y = this._groundYAt(this.lampXs[i])
     }
     const gy = this._groundY()
-    if (this.riderSprite) {
+    if (this.riderRig) {
+      this.riderRig.root.y = gy
+    } else if (this.riderSprite) {
       this.riderSprite.y = this.riderNervSprite.y = gy
     }
     if (this.chaserRunSprite) {
@@ -1672,10 +1677,33 @@ export class ChaseScene extends PIXI.Container {
     this.chaserScreenX += (target - this.chaserScreenX) * Math.min(1, dt * 3.2)
   }
 
-  private _updateRider(progress: number) {
+  private _updateRider(progress: number, dt: number, roadSpeedPxPerSec: number) {
     const isNerv = this.state.isNervous
     const groundY = this._groundY()
     const riderX  = this._riderX()
+    const grade = this._getTerrainGrade(progress)
+    const tilt = Math.max(-0.12, Math.min(0.12, -grade * 0.04))
+
+    // Modern Mode Pilot A CyclistRig（只讀訓練數據，絕不回寫 GameState）
+    if (this.riderRig && this.modernVisual) {
+      this.riderRig.root.x = riderX
+      this.riderRig.root.y = groundY
+      this.riderRig.root.rotation = tilt
+      this.riderRig.update({
+        dt,
+        elapsed: this.elapsed,
+        roadSpeedPxPerSec,
+        cadenceRpm: this.state.currentCadence,
+        powerRatio: this.state.powerRatio,
+        terrainGrade: grade,
+        isNervous: isNerv,
+        isDanger: this.state.isDanger,
+        dogState: this.state.dogState,
+        quality: this.modernVisual.quality,
+        lighting: this.modernVisual.lighting,
+      })
+      return
+    }
 
     this.riderSprite.visible     = !isNerv
     this.riderNervSprite.visible =  isNerv
@@ -1684,9 +1712,6 @@ export class ChaseScene extends PIXI.Container {
     this.riderNervSprite.animationSpeed = pedal * 1.15
     this.riderSprite.x = this.riderNervSprite.x = riderX
     this.riderSprite.y = this.riderNervSprite.y = groundY
-
-    const grade = this._getTerrainGrade(progress)
-    const tilt = Math.max(-0.12, Math.min(0.12, -grade * 0.04))
     this.riderSprite.rotation = tilt
     this.riderNervSprite.rotation = tilt
   }
@@ -1826,7 +1851,11 @@ export class ChaseScene extends PIXI.Container {
     sp.anchor.set(0.5)
     const gy = this._groundY()
     sp.x = this._riderX() + (Math.random() - 0.7) * 55
-    const riderH = this.sessionStyle === 'retro' ? RETRO_DISPLAY.rider : MODERN_RIDER_DISPLAY_H
+    const riderH = this.riderRig
+      ? this.riderRig.getVisualHeight()
+      : this.sessionStyle === 'retro'
+        ? RETRO_DISPLAY.rider
+        : MODERN_RIDER_DISPLAY_H
     sp.y = gy - riderH * 0.82 + Math.random() * 25
     this.fxLayer.addChild(sp)
     this.sweatParticles.push({

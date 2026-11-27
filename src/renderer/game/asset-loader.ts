@@ -58,3 +58,17 @@ export async function tryLoadTexture(
     return null
   }
 }
+
+/**
+ * 釋放已載入之貼圖資源（PixiJS v8 PIXI.Assets.unload）。
+ * 供 Modern Mode 切換主題時釋放舊主題高解析度貼圖，避免 VRAM 持續累積。
+ */
+export async function unloadAssetAlias(alias: string): Promise<void> {
+  try {
+    if (PIXI.Assets.get(alias)) {
+      await PIXI.Assets.unload(alias)
+    }
+  } catch (e) {
+    console.warn(`[assets] unload failed: ${alias}`, e)
+  }
+}

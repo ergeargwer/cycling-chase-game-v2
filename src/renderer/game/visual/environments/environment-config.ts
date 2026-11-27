@@ -1,0 +1,158 @@
+// 12 主題 Modern Mode 集中環境設定（Single Source of Truth for Modern Environments）
+// 僅供 Modern Mode 使用，不影響 Retro Mode（retro-parallax.ts）
+
+import { MODERN_PARALLAX_SPEED } from '../visual-config'
+import { getThemeColorPalette } from '../visual-colors'
+import { getThemeLightingProfile } from '../visual-lighting'
+import type { AmbientEffectType } from '../visual-effects'
+import type {
+  ModernEnvironmentConfig,
+  ModernParallaxLayerSpec,
+  ModernParticleStyle,
+  RoadSurfaceStyle,
+} from './environment-types'
+
+function buildDefaultLayers(
+  farTint: number,
+  midTint: number,
+): readonly ModernParallaxLayerSpec[] {
+  return [
+    { layer: 'L0', speed: MODERN_PARALLAX_SPEED.L0, assetPath: null },
+    { layer: 'L1', speed: MODERN_PARALLAX_SPEED.L1, assetPath: null, tint: farTint },
+    { layer: 'L2', speed: MODERN_PARALLAX_SPEED.L2, assetPath: null, tint: midTint },
+    { layer: 'L3', speed: MODERN_PARALLAX_SPEED.L3, assetPath: null },
+    { layer: 'L4', speed: MODERN_PARALLAX_SPEED.L4, assetPath: null },
+    { layer: 'L6', speed: MODERN_PARALLAX_SPEED.L6, assetPath: null, alpha: 0.75 },
+  ]
+}
+
+function makeEnv(
+  themeId: string,
+  opts: {
+    roadStyle: RoadSurfaceStyle
+    fogAlpha: number
+    particleStyles: ModernParticleStyle[]
+    ambientEffects: AmbientEffectType[]
+    hasArtRef?: boolean
+  },
+): ModernEnvironmentConfig {
+  const palette = getThemeColorPalette(themeId)
+  const lighting = getThemeLightingProfile(themeId)
+  return {
+    themeId,
+    palette,
+    lighting,
+    fogColor: palette.environment.farMist,
+    fogAlpha: opts.fogAlpha,
+    parallaxLayers: buildDefaultLayers(
+      palette.environment.farMist,
+      palette.environment.midTone,
+    ),
+    roadStyle: opts.roadStyle,
+    particleStyles: opts.particleStyles,
+    ambientEffects: opts.ambientEffects,
+    artReferencePath: opts.hasArtRef === false ? null : `assets/backgrounds/${themeId}.jpg`,
+  }
+}
+
+export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
+  shiba: makeEnv('shiba', {
+    roadStyle: 'asphalt_highway',
+    fogAlpha: 0.14,
+    particleStyles: [{ type: 'stars', color: 0xffffff, density: 0.6 }],
+    ambientEffects: ['stars'],
+    hasArtRef: false,
+  }),
+  bear: makeEnv('bear', {
+    roadStyle: 'forest_trail',
+    fogAlpha: 0.34,
+    particleStyles: [
+      { type: 'fireflies', color: 0xc8ff7a, density: 0.85, additive: true },
+      { type: 'falling_leaves', color: 0xc4783a, density: 0.5 },
+    ],
+    ambientEffects: ['stars', 'fireflies', 'falling_leaves'],
+  }),
+  godzilla: makeEnv('godzilla', {
+    roadStyle: 'urban_wet_asphalt',
+    fogAlpha: 0.18,
+    particleStyles: [
+      { type: 'neon_bokeh', color: 0xff5ca8, density: 0.7, additive: true },
+    ],
+    ambientEffects: ['stars', 'neon_bokeh'],
+  }),
+  redlady: makeEnv('redlady', {
+    roadStyle: 'cemetery_damp_lane',
+    fogAlpha: 0.42,
+    particleStyles: [
+      { type: 'will_o_wisp', color: 0x6ee7b7, density: 0.75, additive: true },
+    ],
+    ambientEffects: ['stars', 'will_o_wisp'],
+  }),
+  jiangshi: makeEnv('jiangshi', {
+    roadStyle: 'rural_village_road',
+    fogAlpha: 0.38,
+    particleStyles: [
+      { type: 'will_o_wisp', color: 0x5eead4, density: 0.65, additive: true },
+    ],
+    ambientEffects: ['stars', 'will_o_wisp'],
+  }),
+  alien: makeEnv('alien', {
+    roadStyle: 'farmland_lane',
+    fogAlpha: 0.28,
+    particleStyles: [
+      { type: 'ufo_lights', color: 0x2dd4bf, density: 0.7, additive: true },
+    ],
+    ambientEffects: ['stars', 'ufo_lights'],
+  }),
+  dumptruck: makeEnv('dumptruck', {
+    roadStyle: 'gravel_work_road',
+    fogAlpha: 0.22,
+    particleStyles: [
+      { type: 'dust', color: 0xc4a574, density: 0.9 },
+    ],
+    ambientEffects: ['stars', 'dust'],
+  }),
+  foodpanda: makeEnv('foodpanda', {
+    roadStyle: 'urban_wet_asphalt',
+    fogAlpha: 0.16,
+    particleStyles: [
+      { type: 'neon_bokeh', color: 0xff6b9d, density: 0.75, additive: true },
+    ],
+    ambientEffects: ['stars', 'neon_bokeh'],
+  }),
+  grandma: makeEnv('grandma', {
+    roadStyle: 'alley_pavement',
+    fogAlpha: 0.14,
+    particleStyles: [{ type: 'stars', color: 0xffe4a0, density: 0.45 }],
+    ambientEffects: ['stars'],
+  }),
+  ambulance: makeEnv('ambulance', {
+    roadStyle: 'hospital_avenue',
+    fogAlpha: 0.15,
+    particleStyles: [
+      { type: 'neon_bokeh', color: 0xef4444, density: 0.5, additive: true },
+    ],
+    ambientEffects: ['stars', 'neon_bokeh'],
+  }),
+  firetruck: makeEnv('firetruck', {
+    roadStyle: 'scorched_street',
+    fogAlpha: 0.36,
+    particleStyles: [
+      { type: 'embers', color: 0xf97316, density: 0.95, additive: true },
+      { type: 'smoke', color: 0x6b7280, density: 0.75 },
+    ],
+    ambientEffects: ['stars', 'embers', 'smoke', 'dust'],
+  }),
+  bikini: makeEnv('bikini', {
+    roadStyle: 'waterfront_promenade',
+    fogAlpha: 0.16,
+    particleStyles: [
+      { type: 'water_sparkle', color: 0x7dd3fc, density: 0.65, additive: true },
+    ],
+    ambientEffects: ['stars', 'water_sparkle'],
+  }),
+}
+
+export function getModernEnvironmentConfig(themeId: string): ModernEnvironmentConfig {
+  return MODERN_ENVIRONMENTS[themeId] ?? MODERN_ENVIRONMENTS.shiba
+}
