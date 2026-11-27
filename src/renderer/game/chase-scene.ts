@@ -41,10 +41,15 @@ import {
   RIDER_MODERN_PARTS,
 } from './visual/characters/rig/cyclist-rig'
 import {
+  VehicleRig,
+  DUMPTRUCK_MODERN_PARTS,
+} from './visual/characters/rig/vehicle-rig'
+import {
   CreatureSpriteActor,
   SHIBA_SHEET_SPEC,
   createCreaturePartBundleSpec,
 } from './visual/characters/animation/creature-sprite-actor'
+import { computeSafeLabelY } from './visual/visual-scale'
 import {
   TERRAIN_SCREEN_SPAN,
   TERRAIN_MAX_ELEV_PX,
@@ -120,7 +125,7 @@ export class ChaseScene extends PIXI.Container {
   private riderModernTextures: LoadedPartTextures | null = null
   private chaserRunSprite!:  PIXI.AnimatedSprite
   private chaserAtkSprite!:  PIXI.AnimatedSprite
-  private chaserModernActor: CreatureSpriteActor | null = null
+  private chaserModernActor: CreatureSpriteActor | VehicleRig | null = null
   private chaserModernTextures: LoadedPartTextures | null = null
 
   private sweatParticles: SweatParticle[] = []
@@ -308,13 +313,18 @@ export class ChaseScene extends PIXI.Container {
       }
     }
 
-    // Modern Mode 專屬：載入 Pilot A (Rider) 與 Pilot B (Shiba) 新素材（Retro Mode 絕不載入）
+    // Modern Mode 專屬：載入 Pilot A (Rider)、Pilot B (Shiba) 與 Pilot C (Dumptruck) 新素材（Retro Mode 絕不載入）
     if (style === 'modern') {
       this.riderModernTextures = await loadModernPartBundle(RIDER_MODERN_PARTS)
-      this.chaserModernTextures =
-        this.chaseTheme.id === 'shiba'
-          ? await loadModernPartBundle(createCreaturePartBundleSpec(SHIBA_SHEET_SPEC))
-          : null
+      if (this.chaseTheme.id === 'shiba') {
+        this.chaserModernTextures = await loadModernPartBundle(
+          createCreaturePartBundleSpec(SHIBA_SHEET_SPEC),
+        )
+      } else if (this.chaseTheme.id === 'dumptruck') {
+        this.chaserModernTextures = await loadModernPartBundle(DUMPTRUCK_MODERN_PARTS)
+      } else {
+        this.chaserModernTextures = null
+      }
     } else {
       this.riderModernTextures = null
       this.chaserModernTextures = null
@@ -445,6 +455,14 @@ export class ChaseScene extends PIXI.Container {
       return this.chaserModernActor.getVisualHeight()
     }
     return this.chaseTheme.chaser.displayHeight * this.chaseTheme.chaser.scaleMul
+  }
+
+  private _chaserHudHeight(groundY: number): number {
+    const rawH = this._chaserDisplayH()
+    if (!this.modernVisual || !this.chaserModernActor) return rawH
+    // 以 computeSafeLabelY 夾限高度，確保距離浮標絕不撞進頂部 HUD
+    const safeLabelY = computeSafeLabelY(groundY, rawH, this.modernVisual.safeArea, 6)
+    return Math.max(40, groundY - safeLabelY - 6)
   }
 
   // ── 背景（依主題）─────────────────────────────────────
@@ -1364,24 +1382,33 @@ export class ChaseScene extends PIXI.Container {
     const groundY = this._groundY()
     const animMul = this.chaseTheme.behavior.animSpeedMul
 
-    // Modern Mode 優先使用 Pilot B CreatureSpriteActor（shiba；Retro Mode 嚴格走原路徑）
-    if (
-      style === 'modern' &&
-      this.modernVisual &&
-      this.chaseTheme.id === 'shiba' &&
-      this.chaserModernTextures
-    ) {
-      const targetH = resolveTargetDisplayHeight('shiba', this.modernVisual.safeArea)
-      this.chaserModernActor = new CreatureSpriteActor(
-        SHIBA_SHEET_SPEC,
-        this.chaserModernTextures,
-        targetH,
-        animMul,
-      )
-      this.chaserModernActor.applyLighting(this.modernVisual.lighting)
-      this.chaserModernActor.root.y = groundY
-      this.gameLayer.addChild(this.chaserModernActor.root)
-      return
+    // Modern Mode 優先使用 Pilot B (CreatureSpriteActor) / Pilot C (VehicleRig)（Retro Mode 嚴格走原路徑）
+    if (style === 'modern' && this.modernVisual && this.chaserModernTextures) {
+      if (this.chaseTheme.id === 'shiba') {
+        const targetH = resolveTargetDisplayHeight('shiba', this.modernVisual.safeArea)
+        this.chaserModernActor = new CreatureSpriteActor(
+          SHIBA_SHEET_SPEC,
+          this.chaserModernTextures,
+          targetH,
+          animMul,
+        )
+        this.chaserModernActor.applyLighting(this.modernVisual.lighting)
+        this.chaserModernActor.root.y = groundY
+        this.gameLayer.addChild(this.chaserModernActor.root)
+        return
+      }
+      if (this.chaseTheme.id === 'dumptruck') {
+        const targetH = resolveTargetDisplayHeight('dumptruck', this.modernVisual.safeArea)
+        this.chaserModernActor = new VehicleRig(
+          'dumptruck',
+          this.chaserModernTextures,
+          targetH,
+        )
+        this.chaserModernActor.applyLighting(this.modernVisual.lighting)
+        this.chaserModernActor.root.y = groundY
+        this.gameLayer.addChild(this.chaserModernActor.root)
+        return
+      }
     }
 
     const baseTexture = PIXI.Assets.get(cfg.assetAlias) as PIXI.Texture
@@ -1610,7 +1637,7 @@ export class ChaseScene extends PIXI.Container {
 
     const progress = this._getWorkoutProgress()
     const riderGround = this._groundY()
-    const chaserH = this._chaserDisplayH()
+    const chaserH = this._chaserHudHeight(riderGround)
 
     if (this.state.isPaused || this.state.isFinished) {
       this._redrawRoadSurface(progress)
@@ -1766,13 +1793,17 @@ export class ChaseScene extends PIXI.Container {
     const tilt = Math.max(-0.12, Math.min(0.12, -grade * 0.04))
     const visible = this.chaserScreenX > -140 && ds !== 'resting'
 
-    // Modern Mode Pilot B CreatureSpriteActor（沿用完全相同的攻擊觸發與可見性邏輯）
+    // Modern Mode Pilot B (CreatureSpriteActor) / Pilot C (VehicleRig)（沿用相同觸發與可見性邏輯）
     if (this.chaserModernActor && this.modernVisual) {
       this.chaserModernActor.root.x = this.chaserScreenX
       this.chaserModernActor.root.y = groundY
       this.chaserModernActor.root.rotation = tilt
       this.chaserModernActor.root.visible = visible
-      this.chaserModernActor.setAnimState(showAtk ? 'attack' : 'run')
+      if (this.chaserModernActor instanceof VehicleRig) {
+        this.chaserModernActor.setVehicleState(showAtk ? 'aggressive' : 'chase')
+      } else {
+        this.chaserModernActor.setAnimState(showAtk ? 'attack' : 'run')
+      }
       this.chaserModernActor.update({
         dt,
         elapsed: this.elapsed,
