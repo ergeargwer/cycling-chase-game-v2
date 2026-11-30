@@ -118,15 +118,15 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
     },
   },
 
-  // ── 2. 黑熊騎單車 ───────────────────────────────────────
+  // ── 2. 黑熊 ─────────────────────────────────────────────
   bear: {
     id: 'bear',
     role: 'chaser',
     name: '黑熊騎單車',
     shortName: '黑熊',
     tier: 'L',
-    rigType: 'cyclist_rig',
-    modernAssetPath: null,
+    rigType: 'creature_sheet',
+    modernAssetPath: 'assets/characters/modern/bear',
     sourceAsset: 'assets/bear.png',
     targetDisplayHeight: 330,
     aspectRatio: 1.05,
@@ -141,8 +141,8 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
       outlineInk: INK_COLORS.coolOutline,
     },
     rimLight: { mode: 'theme', widthPx: 3, alpha: 0.6 },
-    animationStates: [{ name: 'pedal', frameCount: 6, fps: 9, loop: true }],
-    attackStates: [{ name: 'roar_swipe', frameCount: 3, fps: 11, loop: true }],
+    animationStates: [{ name: 'run', frameCount: 8, fps: 11, loop: true }],
+    attackStates: [{ name: 'roar_swipe', frameCount: 4, fps: 10, loop: true }],
     assetScale: 1,
     legacy: {
       spriteSrc: 'assets/bear.png',

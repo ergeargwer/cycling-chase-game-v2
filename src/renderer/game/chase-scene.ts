@@ -51,6 +51,7 @@ import {
 import {
   CreatureSpriteActor,
   SHIBA_SHEET_SPEC,
+  BEAR_SHEET_SPEC,
   createCreaturePartBundleSpec,
 } from './visual/characters/animation/creature-sprite-actor'
 import { computeSafeLabelY } from './visual/visual-scale'
@@ -323,6 +324,10 @@ export class ChaseScene extends PIXI.Container {
       if (this.chaseTheme.id === 'shiba') {
         this.chaserModernTextures = await loadModernPartBundle(
           createCreaturePartBundleSpec(SHIBA_SHEET_SPEC),
+        )
+      } else if (this.chaseTheme.id === 'bear') {
+        this.chaserModernTextures = await loadModernPartBundle(
+          createCreaturePartBundleSpec(BEAR_SHEET_SPEC),
         )
       } else if (this.chaseTheme.id === 'dumptruck') {
         this.chaserModernTextures = await loadModernPartBundle(DUMPTRUCK_MODERN_PARTS)
@@ -1396,6 +1401,19 @@ export class ChaseScene extends PIXI.Container {
         const targetH = resolveTargetDisplayHeight('shiba', this.modernVisual.safeArea)
         this.chaserModernActor = new CreatureSpriteActor(
           SHIBA_SHEET_SPEC,
+          this.chaserModernTextures,
+          targetH,
+          animMul,
+        )
+        this.chaserModernActor.applyLighting(this.modernVisual.lighting)
+        this.chaserModernActor.root.y = groundY
+        this.gameLayer.addChild(this.chaserModernActor.root)
+        return
+      }
+      if (this.chaseTheme.id === 'bear') {
+        const targetH = resolveTargetDisplayHeight('bear', this.modernVisual.safeArea)
+        this.chaserModernActor = new CreatureSpriteActor(
+          BEAR_SHEET_SPEC,
           this.chaserModernTextures,
           targetH,
           animMul,

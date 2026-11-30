@@ -10,8 +10,8 @@
 | 編號 | 批次 | 角色 | 技術路線 | 進度狀態 | Git Checkpoint | 實機截圖 |
 |---|---|---|---|---|---|---|
 | **3A** | Batch A (Vehicle) | **Firetruck** | `vehicle_rig`（5 部件 + 紅藍警燈 + 24 槽噴水柱粒子池） | **DONE & APPROVED** | `854cb18` (`Phase 3A - Firetruck`) | `NOT VERIFIED` |
-| **3B** | Batch A (Vehicle) | **Ambulance** | `vehicle_rig`（3 部件 + 紅藍交替急診警燈） | **DONE & APPROVED** | `Phase 3B - Ambulance` | `NOT VERIFIED` |
-| **3C** | Batch B (Creature) | Bear | `creature_sheet` | PENDING | — | — |
+| **3B** | Batch A (Vehicle) | **Ambulance** | `vehicle_rig`（3 部件 + 紅藍交替急診警燈） | **DONE & APPROVED** | `f4e3a3d` (`Phase 3B - Ambulance`) | `NOT VERIFIED` |
+| **3C** | Batch B (Creature) | **Bear** | `creature_sheet`（8 Run + 4 Attack，紅背心＋白 V 毛） | **DONE & APPROVED** | `Phase 3C - Bear` | `NOT VERIFIED` |
 | **3D** | Batch B (Creature) | Alien | `creature_sheet` | PENDING | — | — |
 | **3E** | Batch B (Creature) | Godzilla | `creature_sheet` | PENDING | — | — |
 | **3F** | Batch C (Humanoid) | Jiangshi | `creature_sheet` / Rig 評估 | PENDING | — | — |
@@ -42,6 +42,12 @@
 - **Hero Reference 與 QA 預覽**：[ambulance-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/ambulance-hero.jpg)、[ambulance-parts.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/ambulance-parts.png)、[ambulance-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/ambulance-poses.png)
 - **正式素材**：`assets/characters/modern/ambulance/`（3 張 RGBA PNG，總計 `1,015.4 KB`：`chassis_chase` & `chassis_aggressive` `849×492` IoU=`1.000000`、`wheel` `256×256` 質心誤差 **`0.00px`**，零綠溢色）。
 - **動畫與特效**：零新增類別，直接重用 `VehicleRig`（`AMBULANCE_LAYOUT`：雙輪同步旋轉、紅藍交替爆閃急診警燈、Additive 遠光燈光錐、動態主題 Rim Light、`CHASE`/`AGGRESSIVE` 零跳動切換）。
+
+### 3C. Bear（台灣黑熊 — Tier L `creature_sheet`）
+- **Brief 與獨立報告**：[PHASE-3C-BEAR-ASSET-BRIEF.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-3C-BEAR-ASSET-BRIEF.md)、[PILOT-bear-REPORT.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/reports/PILOT-bear-REPORT.md)
+- **Hero Reference 與 QA 預覽**：[bear-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bear-hero.jpg)、[bear-sheet.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bear-sheet.png)、[bear-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bear-poses.png)
+- **正式素材**：`assets/characters/modern/bear/`（`run-sheet.png` `1536×768` 8 幀 `803.2 KB`、`attack-sheet.png` `1536×384` 4 幀 `430.5 KB`，總計 `1,233.7 KB`，`green_spill = 0`，徹底根除胸前白 V 毛破洞與紅背心閃爍 Bug）。
+- **動畫與特效**：直接重用 `CreatureSpriteActor`（`BEAR_SHEET_SPEC`，`384×384`、`baselineRatio = 356/384`、Tier L `331 px @ 760p`）。
 
 ---
 
