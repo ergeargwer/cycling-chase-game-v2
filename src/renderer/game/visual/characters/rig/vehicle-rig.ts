@@ -18,6 +18,9 @@ import type {
 } from '../assets/modern-character-assets'
 
 export type VehicleVisualState = 'chase' | 'aggressive'
+export type VehicleBeaconMode = 'amber_single' | 'red_blue_alternating'
+export type VehicleParticleMode = 'exhaust_smoke' | 'water_cannon' | 'none'
+export type VehicleAttachmentMode = 'dump_bed' | 'turret_recoil' | 'none'
 
 export const DUMPTRUCK_MODERN_PARTS: ModernPartBundleSpec = {
   characterId: 'dumptruck',
@@ -30,7 +33,18 @@ export const DUMPTRUCK_MODERN_PARTS: ModernPartBundleSpec = {
   },
 }
 
-/** 依畫質層級決定排氣煙霧粒子池上限（角色本身四種畫質皆維持完整解析度） */
+export const FIRETRUCK_MODERN_PARTS: ModernPartBundleSpec = {
+  characterId: 'firetruck',
+  parts: {
+    chassisChase: 'assets/characters/modern/firetruck/chassis_chase.png',
+    chassisAggressive: 'assets/characters/modern/firetruck/chassis_aggressive.png',
+    dumpBed: 'assets/characters/modern/firetruck/turret.png',
+    wheel: 'assets/characters/modern/firetruck/wheel.png',
+    smokePuff: 'assets/characters/modern/firetruck/water_spray.png',
+  },
+}
+
+/** 依畫質層級決定粒子池上限（角色本身四種畫質皆維持完整解析度） */
 export const VEHICLE_EXHAUST_BUDGET: Record<QualityTier, number> = {
   ULTRA: 24,
   HIGH: 16,
@@ -43,23 +57,29 @@ export const MAX_VEHICLE_EXHAUST_POOL = 24
 export interface VehicleRigLayout {
   readonly canonicalHeight: number
   readonly wheelRadius: number
-  /** wheel.png 中實際輪胎直徑佔貼圖寬高的比例（228/256，保留 14–16px 旋轉安全 padding） */
+  /** wheel.png 中實際輪胎直徑佔貼圖寬高的比例（保留旋轉安全 padding） */
   readonly wheelContentRatio: number
   readonly rearWheel: Vec2
   readonly frontWheel: Vec2
-  /** chassis 圖片（752×492，含四邊 >=16px padding）對齊原點 (0,0) 之偏移 */
+  /** chassis 圖片對齊原點 (0,0) 之偏移 */
   readonly chassisPos: Vec2
   readonly chassisTargetWidth: number
-  /** dump_bed 圖片（435×307，含四邊 >=16px padding）在 bodyPivot 下之樞紐位置 */
+  /** 附屬結構（砂石貨斗／車頂水砲等）在 bodyPivot 下之樞紐位置 */
   readonly dumpBedPivot: Vec2
   readonly dumpBedTargetWidth: number
   readonly dumpBedAnchorY: number
-  /** 排氣管頂端噴煙點（在 bodyPivot 局部座標中） */
+  /** 粒子發射點（排氣管頂端／水砲噴嘴，位於 bodyPivot 局部座標中） */
   readonly exhaustTip: Vec2
   /** 車頭大燈發射點 */
   readonly headlightPos: Vec2
   /** 車頂警示燈中心點 */
   readonly beaconPos: Vec2
+  /** 車頂警示燈模式（預設琥珀單燈；消防車／救護車採紅藍交替） */
+  readonly beaconMode?: VehicleBeaconMode
+  /** 固定容量粒子池行為模式（預設柴油排煙；消防車為 AGGRESSIVE 高壓噴水柱） */
+  readonly particleMode?: VehicleParticleMode
+  /** 附屬部件動態模式（預設貨斗微震；消防車為水砲後座力微震） */
+  readonly attachmentMode?: VehicleAttachmentMode
 }
 
 /** 依 Hero Reference (dumptruck_concept_hero_v2) 與四邊 >=16px 安全留白實測校準的標準佈局 */
@@ -77,6 +97,29 @@ export const DEFAULT_DUMPTRUCK_LAYOUT: VehicleRigLayout = {
   exhaustTip: { x: 58, y: -442 },
   headlightPos: { x: 318, y: -140 },
   beaconPos: { x: 195, y: -406 },
+  beaconMode: 'amber_single',
+  particleMode: 'exhaust_smoke',
+  attachmentMode: 'dump_bed',
+}
+
+/** Phase 3A — 依 Firetruck Hero Reference 與四邊 >=16px 安全留白實測校準的標準佈局 */
+export const FIRETRUCK_LAYOUT: VehicleRigLayout = {
+  canonicalHeight: 460,
+  wheelRadius: 76.9,
+  wheelContentRatio: 216 / 256,
+  rearWheel: { x: -194.4, y: -74.9 },
+  frontWheel: { x: 160.9, y: -79.7 },
+  chassisPos: { x: 0, y: 16 },
+  chassisTargetWidth: 816,
+  dumpBedPivot: { x: 168.9, y: -384.1 },
+  dumpBedTargetWidth: 250,
+  dumpBedAnchorY: 0.8519,
+  exhaustTip: { x: 278, y: -436 },
+  headlightPos: { x: 333, y: -166 },
+  beaconPos: { x: 254, y: -372 },
+  beaconMode: 'red_blue_alternating',
+  particleMode: 'water_cannon',
+  attachmentMode: 'turret_recoil',
 }
 
 interface ExhaustParticleSlot {
@@ -116,7 +159,11 @@ export class VehicleRig implements ModernCharacterActor {
   // 燈光與動態邊光（全部預先建立，零每幀重建）
   private readonly headlightCone = new PIXI.Graphics()
   private readonly beaconGlow = new PIXI.Graphics()
+  private readonly beaconGlowAlt = new PIXI.Graphics()
   private readonly rimGlow = new PIXI.Graphics()
+  private readonly beaconMode: VehicleBeaconMode
+  private readonly particleMode: VehicleParticleMode
+  private readonly attachmentMode: VehicleAttachmentMode
 
   // PixiJS v8 ParticleContainer 固定容量排氣煙霧回收池
   private readonly exhaustContainer: PIXI.ParticleContainer
@@ -138,6 +185,9 @@ export class VehicleRig implements ModernCharacterActor {
     this.id = id
     this.layout = layout
     this.displayHeightPx = initialDisplayHeight
+    this.beaconMode = layout.beaconMode ?? 'amber_single'
+    this.particleMode = layout.particleMode ?? 'exhaust_smoke'
+    this.attachmentMode = layout.attachmentMode ?? 'dump_bed'
 
     // 1. 雙層重型接觸陰影
     this.shadowSoft
@@ -183,13 +233,14 @@ export class VehicleRig implements ModernCharacterActor {
       })
     }
 
-    // 3. 獨立貨斗（掛於 bodyPivot 下，支援獨立重量微震）
+    // 3. 獨立附屬結構（貨斗／車頂水砲；無附屬件時隱藏）
     this.dumpBedContainer.position.set(layout.dumpBedPivot.x, layout.dumpBedPivot.y)
-    this.dumpBedSprite = new PIXI.Sprite(textures.dumpBed)
+    this.dumpBedSprite = new PIXI.Sprite(textures.dumpBed ?? PIXI.Texture.EMPTY)
     this.dumpBedSprite.anchor.set(0.5, layout.dumpBedAnchorY)
-    const bedScale = layout.dumpBedTargetWidth / Math.max(1, textures.dumpBed.width)
+    const bedScale = layout.dumpBedTargetWidth / Math.max(1, this.dumpBedSprite.texture.width)
     this.dumpBedSprite.scale.set(bedScale)
     this.dumpBedContainer.addChild(this.dumpBedSprite)
+    this.dumpBedContainer.visible = this.attachmentMode !== 'none' && Boolean(textures.dumpBed)
 
     // 4. 雙表情車體底盤（像素級 100% 輪廓對齊，僅切換 visible）
     const chassisScale = layout.chassisTargetWidth / Math.max(1, textures.chassisChase.width)
@@ -207,14 +258,26 @@ export class VehicleRig implements ModernCharacterActor {
     // 5. 燈光與動態 Rim Light
     this._buildLightingOverlays()
 
-    this.bodyPivot.addChild(
-      this.dumpBedContainer,
-      this.chassisChaseSprite,
-      this.chassisAggressiveSprite,
-      this.headlightCone,
-      this.beaconGlow,
-      this.rimGlow,
-    )
+    if (this.beaconMode === 'red_blue_alternating') {
+      this.bodyPivot.addChild(
+        this.dumpBedContainer,
+        this.chassisChaseSprite,
+        this.chassisAggressiveSprite,
+        this.headlightCone,
+        this.beaconGlow,
+        this.beaconGlowAlt,
+        this.rimGlow,
+      )
+    } else {
+      this.bodyPivot.addChild(
+        this.dumpBedContainer,
+        this.chassisChaseSprite,
+        this.chassisAggressiveSprite,
+        this.headlightCone,
+        this.beaconGlow,
+        this.rimGlow,
+      )
+    }
 
     // 6. 獨立旋轉前後輪（共用單張 256×256 正圓 wheel.png，圓心精確對齊）
     this.rearWheelSprite = this._makeWheelSprite(textures.wheel, layout.wheelRadius)
@@ -225,11 +288,19 @@ export class VehicleRig implements ModernCharacterActor {
 
     this.wheelLayer.addChild(this.rearWheelSprite, this.frontWheelSprite)
 
-    this.rigRoot.addChild(
-      this.exhaustContainer,
-      this.bodyPivot,
-      this.wheelLayer,
-    )
+    if (this.particleMode === 'water_cannon') {
+      this.rigRoot.addChild(
+        this.bodyPivot,
+        this.wheelLayer,
+        this.exhaustContainer,
+      )
+    } else {
+      this.rigRoot.addChild(
+        this.exhaustContainer,
+        this.bodyPivot,
+        this.wheelLayer,
+      )
+    }
     this.root.addChild(this.shadowLayer, this.rigRoot)
 
     this.setDisplayHeight(initialDisplayHeight)
@@ -261,11 +332,26 @@ export class VehicleRig implements ModernCharacterActor {
     this.headlightCone.blendMode = 'add'
 
     const bc = this.layout.beaconPos
-    this.beaconGlow.position.set(bc.x, bc.y)
-    this.beaconGlow.circle(0, 0, 58).fill({ color: 0xf97316, alpha: 0.16 })
-    this.beaconGlow.circle(0, 0, 30).fill({ color: 0xfbbf24, alpha: 0.34 })
-    this.beaconGlow.circle(0, 0, 12).fill({ color: 0xfffbeb, alpha: 0.72 })
-    this.beaconGlow.blendMode = 'add'
+    if (this.beaconMode === 'red_blue_alternating') {
+      // 紅藍雙色交替緊急警示燈（左紅右藍）
+      this.beaconGlow.position.set(bc.x - 16, bc.y)
+      this.beaconGlow.circle(0, 0, 54).fill({ color: 0xef4444, alpha: 0.22 })
+      this.beaconGlow.circle(0, 0, 26).fill({ color: 0xf87171, alpha: 0.44 })
+      this.beaconGlow.circle(0, 0, 11).fill({ color: 0xffffff, alpha: 0.78 })
+      this.beaconGlow.blendMode = 'add'
+
+      this.beaconGlowAlt.position.set(bc.x + 16, bc.y)
+      this.beaconGlowAlt.circle(0, 0, 54).fill({ color: 0x3b82f6, alpha: 0.22 })
+      this.beaconGlowAlt.circle(0, 0, 26).fill({ color: 0x60a5fa, alpha: 0.44 })
+      this.beaconGlowAlt.circle(0, 0, 11).fill({ color: 0xffffff, alpha: 0.78 })
+      this.beaconGlowAlt.blendMode = 'add'
+    } else {
+      this.beaconGlow.position.set(bc.x, bc.y)
+      this.beaconGlow.circle(0, 0, 58).fill({ color: 0xf97316, alpha: 0.16 })
+      this.beaconGlow.circle(0, 0, 30).fill({ color: 0xfbbf24, alpha: 0.34 })
+      this.beaconGlow.circle(0, 0, 12).fill({ color: 0xfffbeb, alpha: 0.72 })
+      this.beaconGlow.blendMode = 'add'
+    }
 
     this.rimGlow.blendMode = 'add'
     this._redrawRimGlow()
@@ -349,10 +435,19 @@ export class VehicleRig implements ModernCharacterActor {
     this.bodyPivot.y = suspensionBob + engineVib
     this.bodyPivot.rotation = Math.sin(elapsed * 5.2) * (isAgg ? 0.012 : 0.006)
 
-    // 貨斗具輕微相位延遲與重量感俯仰
-    const bedLag = Math.sin(elapsed * 6.5 - 0.8) * (isAgg ? 3.2 : 1.5)
-    this.dumpBedContainer.y = this.layout.dumpBedPivot.y + bedLag
-    this.dumpBedContainer.rotation = Math.sin(elapsed * 7.8 - 0.5) * (isAgg ? 0.016 : 0.007)
+    // 附屬結構動態（貨斗獨立相位微震 / 消防車頂水砲噴水後座力微震）
+    if (this.attachmentMode === 'turret_recoil') {
+      const recoilX = isAgg ? -2.8 - Math.abs(Math.sin(elapsed * 28)) * 2.2 : 0
+      const recoilRot = isAgg ? Math.sin(elapsed * 24) * 0.018 : Math.sin(elapsed * 6.5) * 0.005
+      this.dumpBedContainer.x = this.layout.dumpBedPivot.x + recoilX
+      this.dumpBedContainer.y = this.layout.dumpBedPivot.y
+      this.dumpBedContainer.rotation = recoilRot
+    } else if (this.attachmentMode === 'dump_bed') {
+      const bedLag = Math.sin(elapsed * 6.5 - 0.8) * (isAgg ? 3.2 : 1.5)
+      this.dumpBedContainer.x = this.layout.dumpBedPivot.x
+      this.dumpBedContainer.y = this.layout.dumpBedPivot.y + bedLag
+      this.dumpBedContainer.rotation = Math.sin(elapsed * 7.8 - 0.5) * (isAgg ? 0.016 : 0.007)
+    }
 
     // 3. 頭燈與車頂警示燈閃爍（依畫質層級控制）
     this.shadowLayer.visible = quality.enableDynamicShadows
@@ -370,13 +465,20 @@ export class VehicleRig implements ModernCharacterActor {
     this.beaconGlow.alpha = (isAgg ? 0.35 : 0.18) + flashWave * (isAgg ? 0.75 : 0.52)
     const beaconScale = (isAgg ? 1.0 : 0.82) + flashWave * (isAgg ? 0.28 : 0.14)
     this.beaconGlow.scale.set(beaconScale)
+    if (this.beaconMode === 'red_blue_alternating') {
+      const altWave = 1 - flashWave
+      this.beaconGlowAlt.visible = true
+      this.beaconGlowAlt.alpha = (isAgg ? 0.35 : 0.18) + altWave * (isAgg ? 0.75 : 0.52)
+      const altScale = (isAgg ? 1.0 : 0.82) + altWave * (isAgg ? 0.28 : 0.14)
+      this.beaconGlowAlt.scale.set(altScale)
+    }
 
-    // 4. 固定容量排氣煙霧粒子池更新與回收
+    // 4. 固定容量粒子池更新與回收（排氣煙霧 / 高壓噴水柱）
     this._updateExhaustPool(dt, isAgg, quality.tier)
   }
 
   private _updateExhaustPool(dt: number, isAgg: boolean, tier: QualityTier): void {
-    const budget = VEHICLE_EXHAUST_BUDGET[tier]
+    const budget = this.particleMode === 'none' ? 0 : VEHICLE_EXHAUST_BUDGET[tier]
     if (budget <= 0) {
       this.exhaustContainer.visible = false
       for (const s of this.exhaustPool) {
@@ -389,15 +491,29 @@ export class VehicleRig implements ModernCharacterActor {
     }
     this.exhaustContainer.visible = true
 
-    // 計算發射頻率（AGGRESSIVE 時排煙更濃更密）
-    const spawnRate = (isAgg ? 11 : 5.5) * (budget / MAX_VEHICLE_EXHAUST_POOL)
-    this.exhaustSpawnAccum += dt * spawnRate
-    while (this.exhaustSpawnAccum >= 1) {
-      this.exhaustSpawnAccum -= 1
-      this._spawnExhaustParticle(isAgg, budget)
+    // 計算發射頻率（water_cannon 僅於 AGGRESSIVE 高壓噴水；exhaust_smoke 常態低頻、AGGRESSIVE 高頻）
+    if (this.particleMode === 'water_cannon') {
+      if (isAgg) {
+        const spawnRate = 28 * (budget / MAX_VEHICLE_EXHAUST_POOL)
+        this.exhaustSpawnAccum += dt * spawnRate
+        while (this.exhaustSpawnAccum >= 1) {
+          this.exhaustSpawnAccum -= 1
+          this._spawnExhaustParticle(true, budget)
+        }
+      } else {
+        this.exhaustSpawnAccum = 0
+      }
+    } else {
+      const spawnRate = (isAgg ? 11 : 5.5) * (budget / MAX_VEHICLE_EXHAUST_POOL)
+      this.exhaustSpawnAccum += dt * spawnRate
+      while (this.exhaustSpawnAccum >= 1) {
+        this.exhaustSpawnAccum -= 1
+        this._spawnExhaustParticle(isAgg, budget)
+      }
     }
 
     // 更新所有活躍粒子並回收到期槽位
+    const isWater = this.particleMode === 'water_cannon'
     for (let i = 0; i < this.exhaustPool.length; i++) {
       const s = this.exhaustPool[i]
       if (!s.active) continue
@@ -414,42 +530,55 @@ export class VehicleRig implements ModernCharacterActor {
       const t = s.life / s.maxLife
       s.particle.x += s.vx * dt
       s.particle.y += s.vy * dt
-      s.vx -= 35 * dt // 向後風阻拉長煙尾
+      if (isWater) {
+        s.vy += 420 * dt // 高壓水柱拋物線重力微彎
+      } else {
+        s.vx -= 35 * dt // 向後風阻拉長煙尾
+      }
       s.particle.rotation += s.rotSpeed * dt
 
       const sc = s.startScale + (s.endScale - s.startScale) * t
       s.particle.scaleX = sc
       s.particle.scaleY = sc
-      // 淡入 15% 後平順淡出
-      const fadeIn = Math.min(1, t / 0.15)
+      const fadeIn = Math.min(1, t / (isWater ? 0.08 : 0.15))
       const fadeOut = 1 - t
-      s.particle.alpha = fadeIn * fadeOut * (isAgg ? 0.72 : 0.54)
+      s.particle.alpha = fadeIn * fadeOut * (isWater ? 0.92 : isAgg ? 0.72 : 0.54)
     }
   }
 
   private _spawnExhaustParticle(isAgg: boolean, budget: number): void {
     // 只在 [0, budget) 區間尋找空閒槽位，嚴格遵守各畫質粒子上限
     const limit = Math.min(budget, this.exhaustPool.length)
+    const isWater = this.particleMode === 'water_cannon'
     for (let i = 0; i < limit; i++) {
       const s = this.exhaustPool[i]
       if (s.active) continue
 
       s.active = true
       s.life = 0
-      s.maxLife = isAgg ? 0.95 + Math.random() * 0.45 : 1.15 + Math.random() * 0.5
-      s.vx = -(115 + Math.random() * 75)
-      s.vy = -(70 + Math.random() * 55)
-      s.rotSpeed = (Math.random() - 0.5) * 2.4
-      s.startScale = isAgg ? 0.34 : 0.26
-      s.endScale = isAgg ? 1.25 : 0.95
+      if (isWater) {
+        s.maxLife = 0.45 + Math.random() * 0.25
+        s.vx = 480 + Math.random() * 140
+        s.vy = -(75 + Math.random() * 55)
+        s.rotSpeed = (Math.random() - 0.5) * 6.5
+        s.startScale = 0.32 + Math.random() * 0.10
+        s.endScale = 0.95 + Math.random() * 0.25
+      } else {
+        s.maxLife = isAgg ? 0.95 + Math.random() * 0.45 : 1.15 + Math.random() * 0.5
+        s.vx = -(115 + Math.random() * 75)
+        s.vy = -(70 + Math.random() * 55)
+        s.rotSpeed = (Math.random() - 0.5) * 2.4
+        s.startScale = isAgg ? 0.34 : 0.26
+        s.endScale = isAgg ? 1.25 : 0.95
+      }
 
       const p = s.particle
-      p.x = this.layout.exhaustTip.x + (Math.random() - 0.5) * 10
-      p.y = this.layout.exhaustTip.y + this.bodyPivot.y + (Math.random() - 0.5) * 8
+      p.x = this.layout.exhaustTip.x + (Math.random() - 0.5) * (isWater ? 6 : 10)
+      p.y = this.layout.exhaustTip.y + this.bodyPivot.y + (Math.random() - 0.5) * (isWater ? 6 : 8)
       p.rotation = Math.random() * Math.PI * 2
       p.scaleX = s.startScale
       p.scaleY = s.startScale
-      p.alpha = 0.05
+      p.alpha = isWater ? 0.45 : 0.05
       return
     }
   }

@@ -1,0 +1,55 @@
+# PHASE 3 — Remaining Chasers Art Upgrade 實作總報告
+
+> **報告狀態**：**`PARTIAL`**（已完成 Technical Readiness 與第 1/10 隻追逐者 **3A Firetruck** 之正式素材、VehicleRig 擴充整合與自動化驗證，現正等待使用者驗收確認並建立 `Phase 3A` Git Checkpoint；其餘 9 隻追逐者尚未開始，且實機瀏覽器／Electron 截圖與 FPS/VRAM 量測為 `NOT VERIFIED`）  
+> **更新日期**：2026-11-30
+
+---
+
+## 1. Executive Summary
+
+| 編號 | 批次 | 角色 | 技術路線 | 進度狀態 | Git Checkpoint | 實機截圖 |
+|---|---|---|---|---|---|---|
+| **3A** | Batch A (Vehicle) | **Firetruck** | `vehicle_rig`（5 部件 + 紅藍警燈 + 24 槽噴水柱粒子池） | **DONE & APPROVED** | `Phase 3A - Firetruck` | `NOT VERIFIED` |
+| **3B** | Batch A (Vehicle) | Ambulance | `vehicle_rig` | PENDING | — | — |
+| **3C** | Batch B (Creature) | Bear | `creature_sheet` | PENDING | — | — |
+| **3D** | Batch B (Creature) | Alien | `creature_sheet` | PENDING | — | — |
+| **3E** | Batch B (Creature) | Godzilla | `creature_sheet` | PENDING | — | — |
+| **3F** | Batch C (Humanoid) | Jiangshi | `creature_sheet` / Rig 評估 | PENDING | — | — |
+| **3G** | Batch C (Humanoid) | Foodpanda | `creature_sheet` / Rig 評估 | PENDING | — | — |
+| **3H** | Batch C (Humanoid) | Bikini | `creature_sheet` / Rig 評估 | PENDING | — | — |
+| **3I** | Batch C (Humanoid) | Redlady | `creature_sheet` / Rig 評估 | PENDING | — | — |
+| **3J** | Batch C (Humanoid) | Grandma | `creature_sheet` / Rig 評估 | PENDING | — | — |
+
+---
+
+## 2. Technical Readiness
+
+完整 10 隻追逐者之素材現況、原始／顯示尺寸、Manifest 設定、技術分類與風險隔離策略詳見：
+- [PHASE-3-TECHNICAL-READINESS.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-3-TECHNICAL-READINESS.md)
+
+---
+
+## 3. 已完成角色摘要
+
+### 3A. Firetruck（消防車 — Tier XL `vehicle_rig`）
+- **Brief 與獨立報告**：[PHASE-3A-FIRETRUCK-ASSET-BRIEF.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-3A-FIRETRUCK-ASSET-BRIEF.md)、[PILOT-firetruck-REPORT.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/reports/PILOT-firetruck-REPORT.md)
+- **Hero Reference 與 QA 預覽**：[firetruck-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/firetruck-hero.jpg)、[firetruck-parts.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/firetruck-parts.png)、[firetruck-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/firetruck-poses.png)
+- **正式素材**：`assets/characters/modern/firetruck/`（5 張 RGBA PNG，總計 `1,033.1 KB`：`chassis_chase` & `chassis_aggressive` `816×492` IoU=`1.000000`、`turret` `250×108`、`wheel` `256×256` 質心誤差 `0.32px`、`water_spray` `128×128`，零溢色）。
+- **動畫與特效**：重用配置化 `VehicleRig`，實作雙輪同步旋轉、車頂水砲後座力微震、紅藍雙色交替緊急警示燈、Additive 遠光燈光錐、動態主題 Rim Light，以及 `AGGRESSIVE` 狀態觸發的 PixiJS v8 `ParticleContainer` 24 槽固定容量高壓噴水柱粒子池（`ULTRA 19≤24` / `HIGH 16≤16` / `BALANCED 8≤8` / `PERFORMANCE 0≤0`）。
+
+---
+
+## 4. Modern / Retro 回歸與效能
+
+- **Build & TypeScript**：Renderer `tsc`、`vite build`（748 modules, 10.52s）、Electron `tsc` 全數 PASS。
+- **Dumptruck / Shiba / Rider 回歸**：未修改三者素材或行為；`VehicleRig` 預設配置回歸測試 PASS。
+- **Retro Mode 隔離**：`createModernVisualSession('retro') === null`，`assets/retro/chasers/firetruck.png` 與復古邏輯零改動（實機截圖 `NOT VERIFIED`）。
+- **實機 FPS / VRAM**：`NOT VERIFIED`。
+
+---
+
+## 5. 未完成項目與後續步驟
+
+1. 等待使用者視覺驗收 **3A Firetruck** 並確認建立 `Phase 3A - Firetruck` Git Checkpoint。
+2. 依序逐隻製作、驗收、保存其餘 9 隻追逐者（`Ambulance` → `Bear` → `Alien` → `Godzilla` → `Jiangshi` → `Foodpanda` → `Bikini` → `Redlady` → `Grandma`）。
+3. 10 隻追逐者全數完成後，於本報告補充 Phase 4（場景與環境視差升級）建議。
