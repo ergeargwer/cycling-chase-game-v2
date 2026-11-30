@@ -44,6 +44,15 @@ export const FIRETRUCK_MODERN_PARTS: ModernPartBundleSpec = {
   },
 }
 
+export const AMBULANCE_MODERN_PARTS: ModernPartBundleSpec = {
+  characterId: 'ambulance',
+  parts: {
+    chassisChase: 'assets/characters/modern/ambulance/chassis_chase.png',
+    chassisAggressive: 'assets/characters/modern/ambulance/chassis_aggressive.png',
+    wheel: 'assets/characters/modern/ambulance/wheel.png',
+  },
+}
+
 /** 依畫質層級決定粒子池上限（角色本身四種畫質皆維持完整解析度） */
 export const VEHICLE_EXHAUST_BUDGET: Record<QualityTier, number> = {
   ULTRA: 24,
@@ -120,6 +129,26 @@ export const FIRETRUCK_LAYOUT: VehicleRigLayout = {
   beaconMode: 'red_blue_alternating',
   particleMode: 'water_cannon',
   attachmentMode: 'turret_recoil',
+}
+
+/** Phase 3B — 依 Ambulance Hero Reference 與四邊 >=16px 安全留白實測校準的標準佈局 */
+export const AMBULANCE_LAYOUT: VehicleRigLayout = {
+  canonicalHeight: 460,
+  wheelRadius: 66.0,
+  wheelContentRatio: 216 / 256,
+  rearWheel: { x: -249.4, y: -66.0 },
+  frontWheel: { x: 264.2, y: -66.0 },
+  chassisPos: { x: 0, y: 16 },
+  chassisTargetWidth: 849,
+  dumpBedPivot: { x: 0, y: 0 },
+  dumpBedTargetWidth: 1,
+  dumpBedAnchorY: 0.5,
+  exhaustTip: { x: 0, y: 0 },
+  headlightPos: { x: 371, y: -170 },
+  beaconPos: { x: 96, y: -408 },
+  beaconMode: 'red_blue_alternating',
+  particleMode: 'none',
+  attachmentMode: 'none',
 }
 
 interface ExhaustParticleSlot {
@@ -209,7 +238,7 @@ export class VehicleRig implements ModernCharacterActor {
     })
     for (let i = 0; i < MAX_VEHICLE_EXHAUST_POOL; i++) {
       const p = new PIXI.Particle({
-        texture: textures.smokePuff,
+        texture: textures.smokePuff ?? PIXI.Texture.EMPTY,
         x: layout.exhaustTip.x,
         y: layout.exhaustTip.y,
         scaleX: 0.01,

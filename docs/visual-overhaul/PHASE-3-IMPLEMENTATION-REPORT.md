@@ -1,6 +1,6 @@
 # PHASE 3 — Remaining Chasers Art Upgrade 實作總報告
 
-> **報告狀態**：**`PARTIAL`**（已完成 Technical Readiness 與第 1/10 隻追逐者 **3A Firetruck** 之正式素材、VehicleRig 擴充整合與自動化驗證，現正等待使用者驗收確認並建立 `Phase 3A` Git Checkpoint；其餘 9 隻追逐者尚未開始，且實機瀏覽器／Electron 截圖與 FPS/VRAM 量測為 `NOT VERIFIED`）  
+> **報告狀態**：**`PARTIAL`**（已完成 Technical Readiness 與 Batch A Vehicle Chasers 全部 2/2 隻追逐者：**3A Firetruck** `854cb18` 與 **3B Ambulance** 驗收與獨立 Checkpoint；Batch B/C 其餘 8 隻追逐者待續，因 `gemini-3.1-flash-image` 達 429 額度上限，已先備妥 **3C Bear** Asset Brief 與生圖 Prompt；所有實機瀏覽器／Electron 截圖與 FPS/VRAM 量測為 `NOT VERIFIED`）
 > **更新日期**：2026-11-30
 
 ---
@@ -9,8 +9,8 @@
 
 | 編號 | 批次 | 角色 | 技術路線 | 進度狀態 | Git Checkpoint | 實機截圖 |
 |---|---|---|---|---|---|---|
-| **3A** | Batch A (Vehicle) | **Firetruck** | `vehicle_rig`（5 部件 + 紅藍警燈 + 24 槽噴水柱粒子池） | **DONE & APPROVED** | `Phase 3A - Firetruck` | `NOT VERIFIED` |
-| **3B** | Batch A (Vehicle) | Ambulance | `vehicle_rig` | PENDING | — | — |
+| **3A** | Batch A (Vehicle) | **Firetruck** | `vehicle_rig`（5 部件 + 紅藍警燈 + 24 槽噴水柱粒子池） | **DONE & APPROVED** | `854cb18` (`Phase 3A - Firetruck`) | `NOT VERIFIED` |
+| **3B** | Batch A (Vehicle) | **Ambulance** | `vehicle_rig`（3 部件 + 紅藍交替急診警燈） | **DONE & APPROVED** | `Phase 3B - Ambulance` | `NOT VERIFIED` |
 | **3C** | Batch B (Creature) | Bear | `creature_sheet` | PENDING | — | — |
 | **3D** | Batch B (Creature) | Alien | `creature_sheet` | PENDING | — | — |
 | **3E** | Batch B (Creature) | Godzilla | `creature_sheet` | PENDING | — | — |
@@ -36,6 +36,12 @@
 - **Hero Reference 與 QA 預覽**：[firetruck-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/firetruck-hero.jpg)、[firetruck-parts.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/firetruck-parts.png)、[firetruck-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/firetruck-poses.png)
 - **正式素材**：`assets/characters/modern/firetruck/`（5 張 RGBA PNG，總計 `1,033.1 KB`：`chassis_chase` & `chassis_aggressive` `816×492` IoU=`1.000000`、`turret` `250×108`、`wheel` `256×256` 質心誤差 `0.32px`、`water_spray` `128×128`，零溢色）。
 - **動畫與特效**：重用配置化 `VehicleRig`，實作雙輪同步旋轉、車頂水砲後座力微震、紅藍雙色交替緊急警示燈、Additive 遠光燈光錐、動態主題 Rim Light，以及 `AGGRESSIVE` 狀態觸發的 PixiJS v8 `ParticleContainer` 24 槽固定容量高壓噴水柱粒子池（`ULTRA 19≤24` / `HIGH 16≤16` / `BALANCED 8≤8` / `PERFORMANCE 0≤0`）。
+
+### 3B. Ambulance（救護車 — Tier XL `vehicle_rig`）
+- **Brief 與獨立報告**：[PHASE-3B-AMBULANCE-ASSET-BRIEF.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-3B-AMBULANCE-ASSET-BRIEF.md)、[PILOT-ambulance-REPORT.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/reports/PILOT-ambulance-REPORT.md)
+- **Hero Reference 與 QA 預覽**：[ambulance-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/ambulance-hero.jpg)、[ambulance-parts.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/ambulance-parts.png)、[ambulance-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/ambulance-poses.png)
+- **正式素材**：`assets/characters/modern/ambulance/`（3 張 RGBA PNG，總計 `1,015.4 KB`：`chassis_chase` & `chassis_aggressive` `849×492` IoU=`1.000000`、`wheel` `256×256` 質心誤差 **`0.00px`**，零綠溢色）。
+- **動畫與特效**：零新增類別，直接重用 `VehicleRig`（`AMBULANCE_LAYOUT`：雙輪同步旋轉、紅藍交替爆閃急診警燈、Additive 遠光燈光錐、動態主題 Rim Light、`CHASE`/`AGGRESSIVE` 零跳動切換）。
 
 ---
 

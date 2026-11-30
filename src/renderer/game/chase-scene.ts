@@ -45,6 +45,8 @@ import {
   DUMPTRUCK_MODERN_PARTS,
   FIRETRUCK_MODERN_PARTS,
   FIRETRUCK_LAYOUT,
+  AMBULANCE_MODERN_PARTS,
+  AMBULANCE_LAYOUT,
 } from './visual/characters/rig/vehicle-rig'
 import {
   CreatureSpriteActor,
@@ -326,6 +328,8 @@ export class ChaseScene extends PIXI.Container {
         this.chaserModernTextures = await loadModernPartBundle(DUMPTRUCK_MODERN_PARTS)
       } else if (this.chaseTheme.id === 'firetruck') {
         this.chaserModernTextures = await loadModernPartBundle(FIRETRUCK_MODERN_PARTS)
+      } else if (this.chaseTheme.id === 'ambulance') {
+        this.chaserModernTextures = await loadModernPartBundle(AMBULANCE_MODERN_PARTS)
       } else {
         this.chaserModernTextures = null
       }
@@ -1420,6 +1424,19 @@ export class ChaseScene extends PIXI.Container {
           this.chaserModernTextures,
           targetH,
           FIRETRUCK_LAYOUT,
+        )
+        this.chaserModernActor.applyLighting(this.modernVisual.lighting)
+        this.chaserModernActor.root.y = groundY
+        this.gameLayer.addChild(this.chaserModernActor.root)
+        return
+      }
+      if (this.chaseTheme.id === 'ambulance') {
+        const targetH = resolveTargetDisplayHeight('ambulance', this.modernVisual.safeArea)
+        this.chaserModernActor = new VehicleRig(
+          'ambulance',
+          this.chaserModernTextures,
+          targetH,
+          AMBULANCE_LAYOUT,
         )
         this.chaserModernActor.applyLighting(this.modernVisual.lighting)
         this.chaserModernActor.root.y = groundY

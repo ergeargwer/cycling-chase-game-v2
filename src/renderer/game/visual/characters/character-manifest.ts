@@ -504,7 +504,7 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
     tier: 'XL',
     rigType: 'vehicle_rig',
     anthropomorphicVehicle: true,
-    modernAssetPath: null,
+    modernAssetPath: 'assets/characters/modern/ambulance',
     sourceAsset: 'assets/ambulance.png',
     targetDisplayHeight: 355,
     aspectRatio: 1.52,
