@@ -130,6 +130,28 @@ export const GODZILLA_SHEET_SPEC: CreatureSheetSpec = {
   },
 }
 
+export const JIANGSHI_SHEET_SPEC: CreatureSheetSpec = {
+  characterId: 'jiangshi',
+  cellWidth: 512,
+  cellHeight: 384,
+  contentHeightRatio: 292 / 384,
+  baselineRatio: 356 / 384,
+  run: {
+    src: 'assets/characters/modern/jiangshi/run-sheet.png',
+    frames: 8,
+    cols: 4,
+    baseFps: 10,
+    loop: true,
+  },
+  attack: {
+    src: 'assets/characters/modern/jiangshi/attack-sheet.png',
+    frames: 4,
+    cols: 4,
+    baseFps: 10,
+    loop: true,
+  },
+}
+
 export function createCreaturePartBundleSpec(spec: CreatureSheetSpec): ModernPartBundleSpec {
   return {
     characterId: spec.characterId,

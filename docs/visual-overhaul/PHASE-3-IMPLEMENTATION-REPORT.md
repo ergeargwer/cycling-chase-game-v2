@@ -13,8 +13,8 @@
 | **3B** | Batch A (Vehicle) | **Ambulance** | `vehicle_rig`（3 部件 + 紅藍交替急診警燈） | **DONE & APPROVED** | `f4e3a3d` (`Phase 3B - Ambulance`) | `NOT VERIFIED` |
 | **3C** | Batch B (Creature) | **Bear** | `creature_sheet`（8 Run + 4 Attack，紅背心＋白 V 毛） | **DONE & APPROVED** | `9905dcb` (`Phase 3C - Bear`) | `NOT VERIFIED` |
 | **3D** | Batch B (Creature) | **Alien** | `creature_sheet`（8 Run + 4 Attack，異質反關節生物） | **DONE & APPROVED** | `5c3dff6` (`Phase 3D - Alien`) | `NOT VERIFIED` |
-| **3E** | Batch B (Creature) | **Godzilla** | `creature_sheet`（8 Run + 4 Attack，512×384 巨獸長尾） | **DONE & APPROVED** | `Phase 3E - Godzilla` | `NOT VERIFIED` |
-| **3F** | Batch C (Humanoid) | Jiangshi | `creature_sheet` / Rig 評估 | PENDING | — | — |
+| **3E** | Batch B (Creature) | **Godzilla** | `creature_sheet`（8 Run + 4 Attack，512×384 巨獸長尾） | **DONE & APPROVED** | `3a04112` (`Phase 3E - Godzilla`) | `NOT VERIFIED` |
+| **3F** | Batch C (Humanoid) | **Jiangshi** | `creature_sheet`（8 僵硬跳躍 + 4 黃符翻飛飛撲） | **DONE & APPROVED** | `Phase 3F - Jiangshi` | `NOT VERIFIED` |
 | **3G** | Batch C (Humanoid) | Foodpanda | `creature_sheet` / Rig 評估 | PENDING | — | — |
 | **3H** | Batch C (Humanoid) | Bikini | `creature_sheet` / Rig 評估 | PENDING | — | — |
 | **3I** | Batch C (Humanoid) | Redlady | `creature_sheet` / Rig 評估 | PENDING | — | — |
@@ -60,6 +60,12 @@
 - **Hero Reference 與 QA 預覽**：[godzilla-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/godzilla-hero.jpg)、[godzilla-sheet.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/godzilla-sheet.png)、[godzilla-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/godzilla-poses.png)
 - **正式素材**：`assets/characters/modern/godzilla/`（`run-sheet.png` `2048×768` 8 幀 `1,317.2 KB`、`attack-sheet.png` `2048×384` 4 幀 `777.3 KB`，總計 `2,094.5 KB`，`512×384` 寬格容納完整長尾與 Run/Attack 1:1 等高對齊，`green_spill = 0`）。
 - **動畫與特效**：直接重用 `CreatureSpriteActor`（`GODZILLA_SHEET_SPEC`，`512×384`、`baselineRatio = 356/384`、Tier L `346 px @ 760p`）。
+
+### 3F. Jiangshi（跳殭屍 — Tier M `creature_sheet`）
+- **Brief 與獨立報告**：[PHASE-3F-JIANGSHI-ASSET-BRIEF.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-3F-JIANGSHI-ASSET-BRIEF.md)、[PILOT-jiangshi-REPORT.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/reports/PILOT-jiangshi-REPORT.md)
+- **Hero Reference 與 QA 預覽**：[jiangshi-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/jiangshi-hero.jpg)、[jiangshi-sheet.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/jiangshi-sheet.png)、[jiangshi-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/jiangshi-poses.png)
+- **正式素材**：`assets/characters/modern/jiangshi/`（`run-sheet.png` `2048×768` 8 幀 `608.5 KB`、`attack-sheet.png` `2048×384` 4 幀 `410.7 KB`，總計 `1,019.2 KB`，`green_spill = 0`，補齊清代官帽紅纓與黃符翻飛飛撲）。
+- **動畫與特效**：直接重用 `CreatureSpriteActor`（`JIANGSHI_SHEET_SPEC`，`512×384`、`baselineRatio = 356/384`、Tier M `280 px @ 760p`）。
 
 ---
 

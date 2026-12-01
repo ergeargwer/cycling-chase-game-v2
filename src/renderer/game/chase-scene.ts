@@ -54,6 +54,7 @@ import {
   BEAR_SHEET_SPEC,
   ALIEN_SHEET_SPEC,
   GODZILLA_SHEET_SPEC,
+  JIANGSHI_SHEET_SPEC,
   createCreaturePartBundleSpec,
 } from './visual/characters/animation/creature-sprite-actor'
 import { computeSafeLabelY } from './visual/visual-scale'
@@ -338,6 +339,10 @@ export class ChaseScene extends PIXI.Container {
       } else if (this.chaseTheme.id === 'godzilla') {
         this.chaserModernTextures = await loadModernPartBundle(
           createCreaturePartBundleSpec(GODZILLA_SHEET_SPEC),
+        )
+      } else if (this.chaseTheme.id === 'jiangshi') {
+        this.chaserModernTextures = await loadModernPartBundle(
+          createCreaturePartBundleSpec(JIANGSHI_SHEET_SPEC),
         )
       } else if (this.chaseTheme.id === 'dumptruck') {
         this.chaserModernTextures = await loadModernPartBundle(DUMPTRUCK_MODERN_PARTS)
@@ -1450,6 +1455,19 @@ export class ChaseScene extends PIXI.Container {
         const targetH = resolveTargetDisplayHeight('godzilla', this.modernVisual.safeArea)
         this.chaserModernActor = new CreatureSpriteActor(
           GODZILLA_SHEET_SPEC,
+          this.chaserModernTextures,
+          targetH,
+          animMul,
+        )
+        this.chaserModernActor.applyLighting(this.modernVisual.lighting)
+        this.chaserModernActor.root.y = groundY
+        this.gameLayer.addChild(this.chaserModernActor.root)
+        return
+      }
+      if (this.chaseTheme.id === 'jiangshi') {
+        const targetH = resolveTargetDisplayHeight('jiangshi', this.modernVisual.safeArea)
+        this.chaserModernActor = new CreatureSpriteActor(
+          JIANGSHI_SHEET_SPEC,
           this.chaserModernTextures,
           targetH,
           animMul,
