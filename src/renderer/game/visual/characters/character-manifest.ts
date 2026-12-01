@@ -165,15 +165,15 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
     },
   },
 
-  // ── 3. 哥吉拉騎單車 ─────────────────────────────────────
+  // ── 3. 哥吉拉 ───────────────────────────────────────────
   godzilla: {
     id: 'godzilla',
     role: 'chaser',
     name: '哥吉拉騎單車',
     shortName: '哥吉拉',
     tier: 'L',
-    rigType: 'cyclist_rig',
-    modernAssetPath: null,
+    rigType: 'creature_sheet',
+    modernAssetPath: 'assets/characters/modern/godzilla',
     sourceAsset: 'assets/godzilla.png',
     targetDisplayHeight: 345,
     aspectRatio: 1.2,
@@ -188,8 +188,8 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
       outlineInk: INK_COLORS.coolOutline,
     },
     rimLight: { mode: 'theme', widthPx: 3.5, alpha: 0.7 },
-    animationStates: [{ name: 'pedal', frameCount: 6, fps: 9, loop: true }],
-    attackStates: [{ name: 'atomic_breath', frameCount: 4, fps: 12, loop: true }],
+    animationStates: [{ name: 'run', frameCount: 8, fps: 10, loop: true }],
+    attackStates: [{ name: 'atomic_breath', frameCount: 4, fps: 10, loop: true }],
     assetScale: 1,
     legacy: {
       spriteSrc: 'assets/godzilla.png',

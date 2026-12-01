@@ -108,6 +108,28 @@ export const ALIEN_SHEET_SPEC: CreatureSheetSpec = {
   },
 }
 
+export const GODZILLA_SHEET_SPEC: CreatureSheetSpec = {
+  characterId: 'godzilla',
+  cellWidth: 512,
+  cellHeight: 384,
+  contentHeightRatio: 300 / 384,
+  baselineRatio: 356 / 384,
+  run: {
+    src: 'assets/characters/modern/godzilla/run-sheet.png',
+    frames: 8,
+    cols: 4,
+    baseFps: 9.5,
+    loop: true,
+  },
+  attack: {
+    src: 'assets/characters/modern/godzilla/attack-sheet.png',
+    frames: 4,
+    cols: 4,
+    baseFps: 10,
+    loop: true,
+  },
+}
+
 export function createCreaturePartBundleSpec(spec: CreatureSheetSpec): ModernPartBundleSpec {
   return {
     characterId: spec.characterId,
