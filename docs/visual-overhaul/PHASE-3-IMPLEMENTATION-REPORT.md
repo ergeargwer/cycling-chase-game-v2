@@ -11,8 +11,8 @@
 |---|---|---|---|---|---|---|
 | **3A** | Batch A (Vehicle) | **Firetruck** | `vehicle_rig`（5 部件 + 紅藍警燈 + 24 槽噴水柱粒子池） | **DONE & APPROVED** | `854cb18` (`Phase 3A - Firetruck`) | `NOT VERIFIED` |
 | **3B** | Batch A (Vehicle) | **Ambulance** | `vehicle_rig`（3 部件 + 紅藍交替急診警燈） | **DONE & APPROVED** | `f4e3a3d` (`Phase 3B - Ambulance`) | `NOT VERIFIED` |
-| **3C** | Batch B (Creature) | **Bear** | `creature_sheet`（8 Run + 4 Attack，紅背心＋白 V 毛） | **DONE & APPROVED** | `Phase 3C - Bear` | `NOT VERIFIED` |
-| **3D** | Batch B (Creature) | Alien | `creature_sheet` | PENDING | — | — |
+| **3C** | Batch B (Creature) | **Bear** | `creature_sheet`（8 Run + 4 Attack，紅背心＋白 V 毛） | **DONE & APPROVED** | `9905dcb` (`Phase 3C - Bear`) | `NOT VERIFIED` |
+| **3D** | Batch B (Creature) | **Alien** | `creature_sheet`（8 Run + 4 Attack，異質反關節生物） | **DONE & APPROVED** | `Phase 3D - Alien` | `NOT VERIFIED` |
 | **3E** | Batch B (Creature) | Godzilla | `creature_sheet` | PENDING | — | — |
 | **3F** | Batch C (Humanoid) | Jiangshi | `creature_sheet` / Rig 評估 | PENDING | — | — |
 | **3G** | Batch C (Humanoid) | Foodpanda | `creature_sheet` / Rig 評估 | PENDING | — | — |
@@ -48,6 +48,12 @@
 - **Hero Reference 與 QA 預覽**：[bear-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bear-hero.jpg)、[bear-sheet.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bear-sheet.png)、[bear-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bear-poses.png)
 - **正式素材**：`assets/characters/modern/bear/`（`run-sheet.png` `1536×768` 8 幀 `803.2 KB`、`attack-sheet.png` `1536×384` 4 幀 `430.5 KB`，總計 `1,233.7 KB`，`green_spill = 0`，徹底根除胸前白 V 毛破洞與紅背心閃爍 Bug）。
 - **動畫與特效**：直接重用 `CreatureSpriteActor`（`BEAR_SHEET_SPEC`，`384×384`、`baselineRatio = 356/384`、Tier L `331 px @ 760p`）。
+
+### 3D. Alien（異質外星生物 — Tier M `creature_sheet`）
+- **Brief 與獨立報告**：[PHASE-3D-ALIEN-ASSET-BRIEF.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-3D-ALIEN-ASSET-BRIEF.md)、[PILOT-alien-REPORT.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/reports/PILOT-alien-REPORT.md)
+- **Hero Reference 與 QA 預覽**：[alien-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/alien-hero.jpg)、[alien-sheet.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/alien-sheet.png)、[alien-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/alien-poses.png)
+- **正式素材**：`assets/characters/modern/alien/`（`run-sheet.png` `1536×768` 8 幀 `1,002.7 KB`、`attack-sheet.png` `1536×384` 4 幀 `402.0 KB`，總計 `1,404.7 KB`，`green_spill = 0`，徹底消除舊版底部截斷與手臂黑膜）。
+- **動畫與特效**：直接重用 `CreatureSpriteActor`（`ALIEN_SHEET_SPEC`，`384×384`、`baselineRatio = 356/384`、Tier M `270 px @ 760p`）。
 
 ---
 
