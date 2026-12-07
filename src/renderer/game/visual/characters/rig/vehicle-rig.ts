@@ -18,7 +18,7 @@ import type {
 } from '../assets/modern-character-assets'
 
 export type VehicleVisualState = 'chase' | 'aggressive'
-export type VehicleBeaconMode = 'amber_single' | 'red_blue_alternating'
+export type VehicleBeaconMode = 'amber_single' | 'red_blue_alternating' | 'none'
 export type VehicleParticleMode = 'exhaust_smoke' | 'water_cannon' | 'none'
 export type VehicleAttachmentMode = 'dump_bed' | 'turret_recoil' | 'none'
 
@@ -50,6 +50,15 @@ export const AMBULANCE_MODERN_PARTS: ModernPartBundleSpec = {
     chassisChase: 'assets/characters/modern/ambulance/chassis_chase.png',
     chassisAggressive: 'assets/characters/modern/ambulance/chassis_aggressive.png',
     wheel: 'assets/characters/modern/ambulance/wheel.png',
+  },
+}
+
+export const REDLADY_MODERN_PARTS: ModernPartBundleSpec = {
+  characterId: 'redlady',
+  parts: {
+    chassisChase: 'assets/characters/modern/redlady/chassis_chase.png',
+    chassisAggressive: 'assets/characters/modern/redlady/chassis_aggressive.png',
+    wheel: 'assets/characters/modern/redlady/wheel.png',
   },
 }
 
@@ -89,6 +98,10 @@ export interface VehicleRigLayout {
   readonly particleMode?: VehicleParticleMode
   /** 附屬部件動態模式（預設貨斗微震；消防車為水砲後座力微震） */
   readonly attachmentMode?: VehicleAttachmentMode
+  /** 車輪是否繪製於車體後方（適用於粉紅淑女車等前叉／鏈蓋位於輪前的載具） */
+  readonly wheelsBehindBody?: boolean
+  /** 是否啟用車頭遠光燈光錐（預設 true；無車燈單車為 false） */
+  readonly enableHeadlight?: boolean
 }
 
 /** 依 Hero Reference (dumptruck_concept_hero_v2) 與四邊 >=16px 安全留白實測校準的標準佈局 */
@@ -149,6 +162,28 @@ export const AMBULANCE_LAYOUT: VehicleRigLayout = {
   beaconMode: 'red_blue_alternating',
   particleMode: 'none',
   attachmentMode: 'none',
+}
+
+/** Phase 3I — 依 Redlady（粉紅淑女車猛鬼紅衣小姐）Hero Reference 實測校準的標準佈局 */
+export const REDLADY_LAYOUT: VehicleRigLayout = {
+  canonicalHeight: 460,
+  wheelRadius: 84.2,
+  wheelContentRatio: 224 / 256,
+  rearWheel: { x: -120.2, y: -84.0 },
+  frontWheel: { x: 158.9, y: -84.5 },
+  chassisPos: { x: 0, y: 16 },
+  chassisTargetWidth: 541,
+  dumpBedPivot: { x: 0, y: 0 },
+  dumpBedTargetWidth: 1,
+  dumpBedAnchorY: 0.5,
+  exhaustTip: { x: 0, y: 0 },
+  headlightPos: { x: 0, y: 0 },
+  beaconPos: { x: 0, y: 0 },
+  beaconMode: 'none',
+  particleMode: 'none',
+  attachmentMode: 'none',
+  wheelsBehindBody: true,
+  enableHeadlight: false,
 }
 
 interface ExhaustParticleSlot {
@@ -323,6 +358,12 @@ export class VehicleRig implements ModernCharacterActor {
         this.wheelLayer,
         this.exhaustContainer,
       )
+    } else if (layout.wheelsBehindBody) {
+      this.rigRoot.addChild(
+        this.exhaustContainer,
+        this.wheelLayer,
+        this.bodyPivot,
+      )
     } else {
       this.rigRoot.addChild(
         this.exhaustContainer,
@@ -481,25 +522,31 @@ export class VehicleRig implements ModernCharacterActor {
     // 3. 頭燈與車頂警示燈閃爍（依畫質層級控制）
     this.shadowLayer.visible = quality.enableDynamicShadows
     const showFancyGlow = quality.tier !== 'PERFORMANCE'
-    this.headlightCone.visible = showFancyGlow
+    const hasHeadlight = this.layout.enableHeadlight !== false
+    this.headlightCone.visible = showFancyGlow && hasHeadlight
     this.rimGlow.visible = showFancyGlow
-    if (showFancyGlow) {
+    if (showFancyGlow && hasHeadlight) {
       this.headlightCone.alpha = isAgg ? 1.0 : 0.72
     }
 
-    // 警示燈在所有畫質保留基本閃爍辨識，AGGRESSIVE 時急促快閃
-    const flashFreq = isAgg ? 14 : 6.5
-    const flashWave = 0.5 + 0.5 * Math.sin(elapsed * flashFreq)
-    this.beaconGlow.visible = true
-    this.beaconGlow.alpha = (isAgg ? 0.35 : 0.18) + flashWave * (isAgg ? 0.75 : 0.52)
-    const beaconScale = (isAgg ? 1.0 : 0.82) + flashWave * (isAgg ? 0.28 : 0.14)
-    this.beaconGlow.scale.set(beaconScale)
-    if (this.beaconMode === 'red_blue_alternating') {
-      const altWave = 1 - flashWave
-      this.beaconGlowAlt.visible = true
-      this.beaconGlowAlt.alpha = (isAgg ? 0.35 : 0.18) + altWave * (isAgg ? 0.75 : 0.52)
-      const altScale = (isAgg ? 1.0 : 0.82) + altWave * (isAgg ? 0.28 : 0.14)
-      this.beaconGlowAlt.scale.set(altScale)
+    // 警示燈在所有畫質保留基本閃爍辨識，AGGRESSIVE 時急促快閃（beaconMode === 'none' 時關閉）
+    if (this.beaconMode === 'none') {
+      this.beaconGlow.visible = false
+      this.beaconGlowAlt.visible = false
+    } else {
+      const flashFreq = isAgg ? 14 : 6.5
+      const flashWave = 0.5 + 0.5 * Math.sin(elapsed * flashFreq)
+      this.beaconGlow.visible = true
+      this.beaconGlow.alpha = (isAgg ? 0.35 : 0.18) + flashWave * (isAgg ? 0.75 : 0.52)
+      const beaconScale = (isAgg ? 1.0 : 0.82) + flashWave * (isAgg ? 0.28 : 0.14)
+      this.beaconGlow.scale.set(beaconScale)
+      if (this.beaconMode === 'red_blue_alternating') {
+        const altWave = 1 - flashWave
+        this.beaconGlowAlt.visible = true
+        this.beaconGlowAlt.alpha = (isAgg ? 0.35 : 0.18) + altWave * (isAgg ? 0.75 : 0.52)
+        const altScale = (isAgg ? 1.0 : 0.82) + altWave * (isAgg ? 0.28 : 0.14)
+        this.beaconGlowAlt.scale.set(altScale)
+      }
     }
 
     // 4. 固定容量粒子池更新與回收（排氣煙霧 / 高壓噴水柱）

@@ -1,7 +1,7 @@
 # PHASE 3 — Remaining Chasers Art Upgrade 實作總報告
 
-> **報告狀態**：**`PARTIAL`**（已完成 Technical Readiness 與 Batch A Vehicle Chasers 全部 2/2 隻追逐者：**3A Firetruck** `854cb18` 與 **3B Ambulance** 驗收與獨立 Checkpoint；Batch B/C 其餘 8 隻追逐者待續，因 `gemini-3.1-flash-image` 達 429 額度上限，已先備妥 **3C Bear** Asset Brief 與生圖 Prompt；所有實機瀏覽器／Electron 截圖與 FPS/VRAM 量測為 `NOT VERIFIED`）
-> **更新日期**：2026-11-30
+> **報告狀態**：**`PARTIAL`**（已完成 9/10 隻追逐者：**3A Firetruck** `854cb18`、**3B Ambulance** `f4e3a3d`、**3C Bear** `9905dcb`、**3D Alien** `5c3dff6`、**3E Godzilla** `3a04112`、**3F Jiangshi** `79a1494`、**3G Foodpanda** `a148bcb`、**3H Bikini** `3f36ce8`、**3I Redlady** `Phase 3I - Redlady`；最後 1 隻壓軸角色 **3J Grandma** 進行中；所有實機瀏覽器／Electron 截圖與 FPS/VRAM 量測為 `NOT VERIFIED`）
+> **更新日期**：2026-12-07
 
 ---
 
@@ -16,8 +16,8 @@
 | **3E** | Batch B (Creature) | **Godzilla** | `creature_sheet`（8 Run + 4 Attack，512×384 巨獸長尾） | **DONE & APPROVED** | `3a04112` (`Phase 3E - Godzilla`) | `NOT VERIFIED` |
 | **3F** | Batch C (Humanoid) | **Jiangshi** | `creature_sheet`（8 僵硬跳躍 + 4 黃符翻飛飛撲） | **DONE & APPROVED** | `79a1494` (`Phase 3F - Jiangshi`) | `NOT VERIFIED` |
 | **3G** | Batch C (Humanoid) | **Foodpanda** | `creature_sheet`（8 疾奔趕單 + 4 焦急攔截衝刺） | **DONE & APPROVED** | `a148bcb` (`Phase 3G - Foodpanda`) | `NOT VERIFIED` |
-| **3H** | Batch C (Humanoid) | **Bikini** | `creature_sheet`（8 海濱奔跑 + 4 陽光揮手衝刺） | **DONE & APPROVED** | `Phase 3H - Bikini` | `NOT VERIFIED` |
-| **3I** | Batch C (Humanoid) | Redlady | `creature_sheet` / Rig 評估 | PENDING | — | — |
+| **3H** | Batch C (Humanoid) | **Bikini** | `creature_sheet`（8 海濱奔跑 + 4 陽光揮手衝刺） | **DONE & APPROVED** | `3f36ce8` (`Phase 3H - Bikini`) | `NOT VERIFIED` |
+| **3I** | Batch C (Humanoid) | **Redlady** | `vehicle_rig`（粉紅淑女車 16 輻鏤空旋轉輪 + 猛鬼索命伸爪） | **DONE & APPROVED** | `Phase 3I - Redlady` | `NOT VERIFIED` |
 | **3J** | Batch C (Humanoid) | Grandma | `creature_sheet` / Rig 評估 | PENDING | — | — |
 
 ---
@@ -78,6 +78,12 @@
 - **Hero Reference 與 QA 預覽**：[bikini-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bikini-hero.jpg)、[bikini-sheet.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bikini-sheet.png)、[bikini-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bikini-poses.png)
 - **正式素材**：`assets/characters/modern/bikini/`（`run-sheet.png` `2048×768` 8 幀 `770.4 KB`、`attack-sheet.png` `2048×384` 4 幀 `406.2 KB`，總計 `1,176.6 KB`，`green_spill = 0`，自然 1:4.5 運動比例、徹底修正底部跳動與黑塊）。
 - **動畫與特效**：直接重用 `CreatureSpriteActor`（`BIKINI_SHEET_SPEC`，`512×384`、`baselineRatio = 356/384`、Tier M `275 px @ 760p`）。
+
+### 3I. Redlady（粉紅淑女車猛鬼索命紅衣小姐 — Tier M `vehicle_rig`）
+- **Brief 與獨立報告**：[PHASE-3I-REDLADY-ASSET-BRIEF.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-3I-REDLADY-ASSET-BRIEF.md)、[PILOT-redlady-REPORT.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/reports/PILOT-redlady-REPORT.md)
+- **Hero Reference 與 QA 預覽**：[redlady-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/redlady-hero.jpg)、[redlady-parts.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/redlady-parts.png)、[redlady-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/redlady-poses.png)
+- **正式素材**：`assets/characters/modern/redlady/`（3 張 RGBA PNG，總計 `797.3 KB`：`chassis_chase` & `chassis_aggressive` `541×492` ECC 0.01px 對齊、`wheel` `256×256` 16 輻 100% 鏤空鋼絲輪，`green_spill = 0`）。
+- **動畫與特效**：重用 `VehicleRig`（`wheelsBehindBody: true`，16 輻鏤空輪於粉紅前叉與鏈蓋後方 60fps 旋轉、車身狂飆微震、`CHASE` 陰森狂追 ↔ `AGGRESSIVE` 猛鬼索命張口伸爪無縫切換）。
 
 ---
 
