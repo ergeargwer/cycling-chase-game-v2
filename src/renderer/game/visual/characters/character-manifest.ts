@@ -448,15 +448,15 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
     },
   },
 
-  // ── 9. 三輪車阿嬤 ───────────────────────────────────────
+  // ── 9. 電動助行車阿嬤 ───────────────────────────────────
   grandma: {
     id: 'grandma',
     role: 'chaser',
     name: '三輪車阿嬤',
     shortName: '阿嬤',
     tier: 'M',
-    rigType: 'cyclist_rig',
-    modernAssetPath: null,
+    rigType: 'vehicle_rig',
+    modernAssetPath: 'assets/characters/modern/grandma',
     sourceAsset: 'assets/grandma.png',
     targetDisplayHeight: 270,
     aspectRatio: 1.15,

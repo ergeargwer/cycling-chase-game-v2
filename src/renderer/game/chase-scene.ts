@@ -49,6 +49,8 @@ import {
   AMBULANCE_LAYOUT,
   REDLADY_MODERN_PARTS,
   REDLADY_LAYOUT,
+  GRANDMA_MODERN_PARTS,
+  GRANDMA_LAYOUT,
 } from './visual/characters/rig/vehicle-rig'
 import {
   CreatureSpriteActor,
@@ -364,6 +366,8 @@ export class ChaseScene extends PIXI.Container {
         this.chaserModernTextures = await loadModernPartBundle(AMBULANCE_MODERN_PARTS)
       } else if (this.chaseTheme.id === 'redlady') {
         this.chaserModernTextures = await loadModernPartBundle(REDLADY_MODERN_PARTS)
+      } else if (this.chaseTheme.id === 'grandma') {
+        this.chaserModernTextures = await loadModernPartBundle(GRANDMA_MODERN_PARTS)
       } else {
         this.chaserModernTextures = null
       }
@@ -1562,6 +1566,19 @@ export class ChaseScene extends PIXI.Container {
           this.chaserModernTextures,
           targetH,
           REDLADY_LAYOUT,
+        )
+        this.chaserModernActor.applyLighting(this.modernVisual.lighting)
+        this.chaserModernActor.root.y = groundY
+        this.gameLayer.addChild(this.chaserModernActor.root)
+        return
+      }
+      if (this.chaseTheme.id === 'grandma') {
+        const targetH = resolveTargetDisplayHeight('grandma', this.modernVisual.safeArea)
+        this.chaserModernActor = new VehicleRig(
+          'grandma',
+          this.chaserModernTextures,
+          targetH,
+          GRANDMA_LAYOUT,
         )
         this.chaserModernActor.applyLighting(this.modernVisual.lighting)
         this.chaserModernActor.root.y = groundY

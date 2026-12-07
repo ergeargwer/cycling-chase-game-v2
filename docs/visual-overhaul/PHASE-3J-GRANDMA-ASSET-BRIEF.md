@@ -1,9 +1,9 @@
-# PHASE 3J — Grandma（電動助行車飆速阿嬤 — Humanoid & Mobility Scooter Sprite Sheet）Asset Brief
+# PHASE 3J — Grandma（電動助行車飆速阿嬤 — Mobility Scooter `VehicleRig`）Asset Brief
 
 > **建立日期**：2026-12-07（依使用者最新角色設定定案）  
 > **角色 ID**：`grandma`（Tier M — 懷舊紅磚老街巷弄追逐者；Batch C Humanoid 壓軸角色）  
-> **技術路線**：`creature_sheet`（直接重用 `CreatureSpriteActor`：8 幀電動助行車飆速競逐 Run + 4 幀追上後不屑嘲諷騎士體力 Attack，`512×384` 統一單格、`baselineRatio = 356/384`；保留阿嬤手勢揮舞與表情戲劇張力，避免純載具 Rig 無法做出肢體吐槽動作）  
-> **目前狀態**：**`AWAITING ART ASSETS`**（`gemini-3.1-flash-image` 額度冷卻中，預計今日 `15:23 (+08:00)` 重置；待 3I Redlady 驗收完畢後隨即壓軸製作，絕不使用 placeholder）。
+> **技術路線**：`vehicle_rig`（配置化重用 `VehicleRig`：3 項獨立拆件 `chassis_chase.png`、`chassis_aggressive.png`、`wheel.png` ＋ 60fps 連續雙輪旋轉 ＋ 車頭暖黃遠光燈光錐 ＋ `CHASE` 自信飆速 ↔ `AGGRESSIVE` 追上後單手握龍頭、抬手不屑擺手／倒讚唾棄騎士體力無縫切換；完全避免載具在多幀 Sprite Sheet 產生車體扭曲或靜態死輪）
+> **目前狀態**：**`DONE & APPROVED`**（已完成電動助行車阿嬤 3 項獨立拆件、`VehicleRig` 整合與使用者視覺驗收，並建立 `Phase 3J - Grandma` Checkpoint）。
 
 ---
 

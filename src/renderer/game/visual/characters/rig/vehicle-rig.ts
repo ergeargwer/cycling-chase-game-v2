@@ -62,6 +62,15 @@ export const REDLADY_MODERN_PARTS: ModernPartBundleSpec = {
   },
 }
 
+export const GRANDMA_MODERN_PARTS: ModernPartBundleSpec = {
+  characterId: 'grandma',
+  parts: {
+    chassisChase: 'assets/characters/modern/grandma/chassis_chase.png',
+    chassisAggressive: 'assets/characters/modern/grandma/chassis_aggressive.png',
+    wheel: 'assets/characters/modern/grandma/wheel.png',
+  },
+}
+
 /** 依畫質層級決定粒子池上限（角色本身四種畫質皆維持完整解析度） */
 export const VEHICLE_EXHAUST_BUDGET: Record<QualityTier, number> = {
   ULTRA: 24,
@@ -184,6 +193,28 @@ export const REDLADY_LAYOUT: VehicleRigLayout = {
   attachmentMode: 'none',
   wheelsBehindBody: true,
   enableHeadlight: false,
+}
+
+/** Phase 3J — 依 Grandma（電動助行車飆速阿嬤）Hero Reference 實測校準的標準佈局 */
+export const GRANDMA_LAYOUT: VehicleRigLayout = {
+  canonicalHeight: 460,
+  wheelRadius: 52.1,
+  wheelContentRatio: 224 / 256,
+  rearWheel: { x: -163.1, y: -52.1 },
+  frontWheel: { x: 136.4, y: -52.1 },
+  chassisPos: { x: 0, y: 16 },
+  chassisTargetWidth: 491,
+  dumpBedPivot: { x: 0, y: 0 },
+  dumpBedTargetWidth: 1,
+  dumpBedAnchorY: 0.5,
+  exhaustTip: { x: 0, y: 0 },
+  headlightPos: { x: 154.2, y: -132.8 },
+  beaconPos: { x: 0, y: 0 },
+  beaconMode: 'none',
+  particleMode: 'none',
+  attachmentMode: 'none',
+  wheelsBehindBody: true,
+  enableHeadlight: true,
 }
 
 interface ExhaustParticleSlot {

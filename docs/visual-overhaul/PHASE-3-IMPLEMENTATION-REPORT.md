@@ -1,6 +1,6 @@
 # PHASE 3 — Remaining Chasers Art Upgrade 實作總報告
 
-> **報告狀態**：**`PARTIAL`**（已完成 9/10 隻追逐者：**3A Firetruck** `854cb18`、**3B Ambulance** `f4e3a3d`、**3C Bear** `9905dcb`、**3D Alien** `5c3dff6`、**3E Godzilla** `3a04112`、**3F Jiangshi** `79a1494`、**3G Foodpanda** `a148bcb`、**3H Bikini** `3f36ce8`、**3I Redlady** `Phase 3I - Redlady`；最後 1 隻壓軸角色 **3J Grandma** 進行中；所有實機瀏覽器／Electron 截圖與 FPS/VRAM 量測為 `NOT VERIFIED`）
+> **報告狀態**：**`PARTIAL`**（Phase 3 全部 **10/10 隻追逐者**均已完成素材製作、整合、自動化檢核、使用者視覺驗收與獨立 Git Checkpoint：**3A Firetruck** `854cb18`、**3B Ambulance** `f4e3a3d`、**3C Bear** `9905dcb`、**3D Alien** `5c3dff6`、**3E Godzilla** `3a04112`、**3F Jiangshi** `79a1494`、**3G Foodpanda** `a148bcb`、**3H Bikini** `3f36ce8`、**3I Redlady** `40e23d0`、**3J Grandma** `Phase 3J - Grandma`；因本環境無法自動執行實機瀏覽器／Electron 截圖與 FPS/VRAM 量測，該項維持標註 `NOT VERIFIED`，故總狀態誠實維持 `PARTIAL`）
 > **更新日期**：2026-12-07
 
 ---
@@ -17,8 +17,8 @@
 | **3F** | Batch C (Humanoid) | **Jiangshi** | `creature_sheet`（8 僵硬跳躍 + 4 黃符翻飛飛撲） | **DONE & APPROVED** | `79a1494` (`Phase 3F - Jiangshi`) | `NOT VERIFIED` |
 | **3G** | Batch C (Humanoid) | **Foodpanda** | `creature_sheet`（8 疾奔趕單 + 4 焦急攔截衝刺） | **DONE & APPROVED** | `a148bcb` (`Phase 3G - Foodpanda`) | `NOT VERIFIED` |
 | **3H** | Batch C (Humanoid) | **Bikini** | `creature_sheet`（8 海濱奔跑 + 4 陽光揮手衝刺） | **DONE & APPROVED** | `3f36ce8` (`Phase 3H - Bikini`) | `NOT VERIFIED` |
-| **3I** | Batch C (Humanoid) | **Redlady** | `vehicle_rig`（粉紅淑女車 16 輻鏤空旋轉輪 + 猛鬼索命伸爪） | **DONE & APPROVED** | `Phase 3I - Redlady` | `NOT VERIFIED` |
-| **3J** | Batch C (Humanoid) | Grandma | `creature_sheet` / Rig 評估 | PENDING | — | — |
+| **3I** | Batch C (Humanoid) | **Redlady** | `vehicle_rig`（粉紅淑女車 16 輻鏤空旋轉輪 + 猛鬼索命伸爪） | **DONE & APPROVED** | `40e23d0` (`Phase 3I - Redlady`) | `NOT VERIFIED` |
+| **3J** | Batch C (Humanoid) | **Grandma** | `vehicle_rig`（酒紅電動助行車 5 輻旋轉輪 + 追上比倒讚唾棄體力） | **DONE & APPROVED** | `Phase 3J - Grandma` | `NOT VERIFIED` |
 
 ---
 
@@ -85,19 +85,27 @@
 - **正式素材**：`assets/characters/modern/redlady/`（3 張 RGBA PNG，總計 `797.3 KB`：`chassis_chase` & `chassis_aggressive` `541×492` ECC 0.01px 對齊、`wheel` `256×256` 16 輻 100% 鏤空鋼絲輪，`green_spill = 0`）。
 - **動畫與特效**：重用 `VehicleRig`（`wheelsBehindBody: true`，16 輻鏤空輪於粉紅前叉與鏈蓋後方 60fps 旋轉、車身狂飆微震、`CHASE` 陰森狂追 ↔ `AGGRESSIVE` 猛鬼索命張口伸爪無縫切換）。
 
+### 3J. Grandma（電動助行車飆速阿嬤 — Tier M `vehicle_rig`）
+- **Brief 與獨立報告**：[PHASE-3J-GRANDMA-ASSET-BRIEF.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-3J-GRANDMA-ASSET-BRIEF.md)、[PILOT-grandma-REPORT.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/reports/PILOT-grandma-REPORT.md)
+- **Hero Reference 與 QA 預覽**：[grandma-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/grandma-hero.jpg)、[grandma-parts.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/grandma-parts.png)、[grandma-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/grandma-poses.png)
+- **正式素材**：`assets/characters/modern/grandma/`（3 張 RGBA PNG，總計 `584.5 KB`：`chassis_chase` & `chassis_aggressive` `491×492` ECC `0.011px` 對齊、`wheel` `256×256` 5 輻銀色鋁圈輪質心誤差 `0.63px`，`green_spill = 0`）。
+- **動畫與特效**：重用 `VehicleRig`（`wheelsBehindBody: true`、`enableHeadlight: true`，雙輪於酒紅擋泥板後方 60fps 旋轉、暖黃車頭遠光燈光錐、`CHASE` 淡定飆速 ↔ `AGGRESSIVE` 皺眉撇嘴比出大倒讚唾棄騎士體力無縫切換）。
+
 ---
 
 ## 4. Modern / Retro 回歸與效能
 
-- **Build & TypeScript**：Renderer `tsc`、`vite build`（748 modules, 10.52s）、Electron `tsc` 全數 PASS。
-- **Dumptruck / Shiba / Rider 回歸**：未修改三者素材或行為；`VehicleRig` 預設配置回歸測試 PASS。
-- **Retro Mode 隔離**：`createModernVisualSession('retro') === null`，`assets/retro/chasers/firetruck.png` 與復古邏輯零改動（實機截圖 `NOT VERIFIED`）。
+- **Build & TypeScript**：Renderer `tsc`、`vite build`（748 modules, 10.64s）、Electron `tsc` 全數 PASS。
+- **12/12 全角色 Manifest 與回歸**：`validateCharacterManifests()` 0 issues；全體 12 隻追逐者（Phase 2 Pilot 2 隻 + Phase 3 全部 10 隻）均已掛接 Modern 正式素材，Dumptruck / Shiba / Rider 行為與素材零回歸。
+- **Retro Mode 隔離**：`createModernVisualSession('retro') === null`，全數 `assets/retro/**` 與復古邏輯零改動（實機截圖 `NOT VERIFIED`）。
 - **實機 FPS / VRAM**：`NOT VERIFIED`。
 
 ---
 
-## 5. 未完成項目與後續步驟
+## 5. 後續步驟與 Phase 4 建議
 
-1. 等待使用者視覺驗收 **3A Firetruck** 並確認建立 `Phase 3A - Firetruck` Git Checkpoint。
-2. 依序逐隻製作、驗收、保存其餘 9 隻追逐者（`Ambulance` → `Bear` → `Alien` → `Godzilla` → `Jiangshi` → `Foodpanda` → `Bikini` → `Redlady` → `Grandma`）。
-3. 10 隻追逐者全數完成後，於本報告補充 Phase 4（場景與環境視差升級）建議。
+1. Phase 3 全部 10/10 隻追逐者已完成獨立 Git Checkpoint（`3A`～`3J`），可隨時將 `Phase 3I - Redlady` 與 `Phase 3J - Grandma` 推送備份至 GitHub `v2/main`。
+2. **本機實機視覺與效能抽檢**：建議於本機執行 `npm run dev:web`，以 `?screen=chase&theme=<id>&style=modern` 與 `&style=retro` 快速巡檢 10 隻追逐者之實機動態、FPS 與 VRAM。
+3. **Phase 4 建議方向（場景與環境視差藝術升級）**：
+   - 針對 12 組主題場景（老街、墓園、夜市、海濱、山林、工地等）導入多層夜間電影感視差圖層（遠景天際線／中景建築剪影／近景路燈與反光路面），與現有 Modern 角色之 Rim Light 色溫與景深霧氣徹底融合。
+   - 導入環境動態燈光（路燈光柱、路面車燈倒影、主題專屬氛圍微粒池）與畫質自動分級驗證。
