@@ -174,6 +174,28 @@ export const FOODPANDA_SHEET_SPEC: CreatureSheetSpec = {
   },
 }
 
+export const BIKINI_SHEET_SPEC: CreatureSheetSpec = {
+  characterId: 'bikini',
+  cellWidth: 512,
+  cellHeight: 384,
+  contentHeightRatio: 295 / 384,
+  baselineRatio: 356 / 384,
+  run: {
+    src: 'assets/characters/modern/bikini/run-sheet.png',
+    frames: 8,
+    cols: 4,
+    baseFps: 12,
+    loop: true,
+  },
+  attack: {
+    src: 'assets/characters/modern/bikini/attack-sheet.png',
+    frames: 4,
+    cols: 4,
+    baseFps: 11,
+    loop: true,
+  },
+}
+
 export function createCreaturePartBundleSpec(spec: CreatureSheetSpec): ModernPartBundleSpec {
   return {
     characterId: spec.characterId,

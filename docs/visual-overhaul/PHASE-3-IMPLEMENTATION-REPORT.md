@@ -15,8 +15,8 @@
 | **3D** | Batch B (Creature) | **Alien** | `creature_sheet`（8 Run + 4 Attack，異質反關節生物） | **DONE & APPROVED** | `5c3dff6` (`Phase 3D - Alien`) | `NOT VERIFIED` |
 | **3E** | Batch B (Creature) | **Godzilla** | `creature_sheet`（8 Run + 4 Attack，512×384 巨獸長尾） | **DONE & APPROVED** | `3a04112` (`Phase 3E - Godzilla`) | `NOT VERIFIED` |
 | **3F** | Batch C (Humanoid) | **Jiangshi** | `creature_sheet`（8 僵硬跳躍 + 4 黃符翻飛飛撲） | **DONE & APPROVED** | `79a1494` (`Phase 3F - Jiangshi`) | `NOT VERIFIED` |
-| **3G** | Batch C (Humanoid) | **Foodpanda** | `creature_sheet`（8 疾奔趕單 + 4 焦急攔截衝刺） | **DONE & APPROVED** | `Phase 3G - Foodpanda` | `NOT VERIFIED` |
-| **3H** | Batch C (Humanoid) | Bikini | `creature_sheet` / Rig 評估 | PENDING | — | — |
+| **3G** | Batch C (Humanoid) | **Foodpanda** | `creature_sheet`（8 疾奔趕單 + 4 焦急攔截衝刺） | **DONE & APPROVED** | `a148bcb` (`Phase 3G - Foodpanda`) | `NOT VERIFIED` |
+| **3H** | Batch C (Humanoid) | **Bikini** | `creature_sheet`（8 海濱奔跑 + 4 陽光揮手衝刺） | **DONE & APPROVED** | `Phase 3H - Bikini` | `NOT VERIFIED` |
 | **3I** | Batch C (Humanoid) | Redlady | `creature_sheet` / Rig 評估 | PENDING | — | — |
 | **3J** | Batch C (Humanoid) | Grandma | `creature_sheet` / Rig 評估 | PENDING | — | — |
 
@@ -72,6 +72,12 @@
 - **Hero Reference 與 QA 預覽**：[foodpanda-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/foodpanda-hero.jpg)、[foodpanda-sheet.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/foodpanda-sheet.png)、[foodpanda-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/foodpanda-poses.png)
 - **正式素材**：`assets/characters/modern/foodpanda/`（`run-sheet.png` `2048×768` 8 幀 `904.5 KB`、`attack-sheet.png` `2048×384` 4 幀 `545.2 KB`，總計 `1,449.7 KB`，`green_spill = 0`，保溫箱與服裝細節 12/12 幀一致零變形）。
 - **動畫與特效**：直接重用 `CreatureSpriteActor`（`FOODPANDA_SHEET_SPEC`，`512×384`、`baselineRatio = 356/384`、Tier M `280 px @ 760p`）。
+
+### 3H. Bikini（海濱運動跑者 — Tier M `creature_sheet`）
+- **Brief 與獨立報告**：[PHASE-3H-BIKINI-ASSET-BRIEF.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-3H-BIKINI-ASSET-BRIEF.md)、[PILOT-bikini-REPORT.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/reports/PILOT-bikini-REPORT.md)
+- **Hero Reference 與 QA 預覽**：[bikini-hero.jpg](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bikini-hero.jpg)、[bikini-sheet.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bikini-sheet.png)、[bikini-poses.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/bikini-poses.png)
+- **正式素材**：`assets/characters/modern/bikini/`（`run-sheet.png` `2048×768` 8 幀 `770.4 KB`、`attack-sheet.png` `2048×384` 4 幀 `406.2 KB`，總計 `1,176.6 KB`，`green_spill = 0`，自然 1:4.5 運動比例、徹底修正底部跳動與黑塊）。
+- **動畫與特效**：直接重用 `CreatureSpriteActor`（`BIKINI_SHEET_SPEC`，`512×384`、`baselineRatio = 356/384`、Tier M `275 px @ 760p`）。
 
 ---
 
