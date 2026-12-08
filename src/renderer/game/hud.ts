@@ -14,6 +14,7 @@ import {
   type UiButton,
 } from '../ui/components'
 import type { VisualStyle } from './visual-style'
+import { audioManager } from './audio/audio-manager'
 
 export class GameHud extends PIXI.Container {
   private state: GameState
@@ -50,6 +51,7 @@ export class GameHud extends PIXI.Container {
 
   // 暫停 / 控制
   private pauseBtn!: UiButton
+  private muteBtn: UiButton | null = null
   private pauseOverlay!: PIXI.Container
   private finishOverlay!: PIXI.Container
 
@@ -177,7 +179,7 @@ export class GameHud extends PIXI.Container {
 
     // BLE pill
     this.blePill = createStatusPill('模擬模式', Theme.status.muted)
-    this.blePill.root.x = W - (retro ? 140 : 186)
+    this.blePill.root.x = W - (retro ? 140 : 232)
     this.blePill.root.y = retro ? 22 : 34
     this.addChild(this.blePill.root)
 
@@ -271,6 +273,22 @@ export class GameHud extends PIXI.Container {
     this.restBanner.y = H * 0.30
     this.restBanner.visible = false
     this.addChild(this.restBanner)
+
+    // ── Modern 靜音切換按鈕（Retro 維持原樣不更動）──
+    this.muteBtn = null
+    if (!retro) {
+      const muted = audioManager.getSettings().muted
+      this.muteBtn = createButton(muted ? '🔇' : '🔊', 40, 40, {
+        variant: 'ghost',
+        onClick: () => {
+          const nextMuted = audioManager.toggleMute()
+          this.muteBtn?.setLabel(nextMuted ? '🔇' : '🔊')
+        },
+      })
+      this.muteBtn.root.x = W - 104
+      this.muteBtn.root.y = 28
+      this.addChild(this.muteBtn.root)
+    }
 
     // ── 暫停按鈕 ──
     this.pauseBtn = createButton('❚❚', retro ? 44 : 40, retro ? 44 : 40, {

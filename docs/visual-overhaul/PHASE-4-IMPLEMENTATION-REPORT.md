@@ -1,6 +1,6 @@
 # PHASE 4 — World & Gameplay Visual Polish 實作報告
 
-> **報告狀態**：**`PARTIAL`**（已完成 Stage 0 Technical Readiness、Stage 1 `3497756`、Stage 2 `b824e8a`、Stage 3 `fd6c282` 與 Stage 4 — 4D Camera & Presentation；待使用者驗收 Stage 4 後接續 Stage 5–6；所有實機瀏覽器／Electron 截圖與 FPS/VRAM 量測標註為 `NOT VERIFIED`）
+> **報告狀態**：**`PARTIAL`**（已完成 Stage 0 Technical Readiness、Stage 1 `3497756`、Stage 2 `b824e8a`、Stage 3 `fd6c282`、Stage 4 `07ce57b` 與 Stage 5 — 4E Audio-Visual Sync；待使用者驗收 Stage 5 後進入壓軸 Stage 6；所有實機瀏覽器／Electron 截圖與 FPS/VRAM 量測標註為 `NOT VERIFIED`）
 > **更新日期**：2026-12-08
 
 ---
@@ -16,10 +16,10 @@
 | **5. HUD** | **`PASS` (Modern Pilot)** | Tactical Night-Sport Glassmorphism：頂欄纖薄至 `76px`（釋放 +20px 視野）、新增時速 `KM/H` 碼表卡與 `SPRINT / DANGER` 狀態徽章、5 項 UI 元件全面實作 dirty-check（減少 ~98% 60fps 冗餘重繪）、`900×600` / `1280×760` / `1920×1080` 響應式零重疊；Retro HUD 100% 原樣保留 |
 | **6. UI** | `PARTIAL` | 遊戲內 HUD 與共用的 `components.ts` 已升級；主選單／風格／追逐者縮圖卡片與畫質音量設定將於 Stage 5–6 整合 |
 | **7. Camera** | **`PASS` (Modern)** | `CameraController`：`roadLayer` 與 `gameLayer` 1:1 同步微震（徹底修復角色與路面分離浮動）、`bg/midLayer` 0.35× 景深微震、`hudLayer` 絕對穩定、開場 0.75s 平順定鏡、DANGER 微推鏡 (`1.035×`)、SPRINT 前瞻偏移與暫停／結算平順歸零 |
-| **8. Audio** | `PENDING` | 留待 Stage 5（4E：單一 `AudioContext` `AudioManager` 與音畫同步） |
+| **8. Audio** | **`PARTIAL` (Sync Ready)** | 單一共享 `AudioContext` `AudioManager`、自動播放解鎖、音量／靜音持久化、Modern HUD 靜音鍵與 8 種遊戲事件音畫同步已實裝；因專案尚無商業錄音素材，已產出 [PHASE-4E-AUDIO-ASSET-SPEC.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-4E-AUDIO-ASSET-SPEC.md) 規格清單 |
 | **9. Performance** | **`NOT VERIFIED`** | 已實作 `ModernParallaxWorld` 單一合批星塵、主題級 Texture Unload 與路面 `_redrawRoadSurface` dirty-check；實機 FPS / VRAM 為 `NOT VERIFIED` |
 | **10. Regression** | **`PASS` (Build & Static)** | `npm run build`（Renderer `tsc` + Vite + Electron `tsc`）0 errors；Retro 嚴格隔離（`createModernVisualSession('retro') === null`）；12/12 角色 Manifest 0 issues；實機回歸 `NOT VERIFIED` |
-| **11. Git Checkpoints** | **`PARTIAL`** | `3497756` (`Phase 4A`)、`b824e8a` (`Phase 4B`)、`fd6c282` (`Phase 4C`)、`Phase 4D — Camera & Presentation`；Stage 5–6 待續 |
+| **11. Git Checkpoints** | **`PARTIAL`** | `3497756` (`Phase 4A`)、`b824e8a` (`Phase 4B`)、`fd6c282` (`Phase 4C`)、`07ce57b` (`Phase 4D`)、`Phase 4E — Audio-Visual Sync`；Stage 6 進行中 |
 | **12. Screenshots** | **`NOT VERIFIED`** | 本環境受限無法自動擷取本機瀏覽器 Origin 畫面；提供離線 6 層組裝 QA 預覽圖供驗收 |
 | **13. Remaining Issues** | 進行中 | 詳見下方 Stage 2–6 待辦 |
 
@@ -74,3 +74,14 @@
 - **修改既有檔案**：
   - `src/renderer/game/visual/index.ts` — 匯出 `camera-controller`
   - `src/renderer/game/chase-scene.ts` — 僅於 Modern Mode 掛接 `CameraController`，統一驅動 `bgLayer` / `midLayer`（`0.35×` 景深微震）與 `roadLayer` / `gameLayer` / `fxLayer`（`1:1` 同步微震與縮放，零漂浮分離），保持 `hudLayer` 絕對穩定；暫停／結算自動平順歸零；Retro Mode 零改動
+
+---
+
+## Stage 5 — 4E Audio-Visual Synchronization 交付明細
+
+### 新增與修改檔案
+- **新增音效管理單例**：`src/renderer/game/audio/audio-manager.ts`（單一共享 `AudioContext`、瀏覽器自動播放手勢解鎖、Master/SFX 音量與靜音 `localStorage` 持久化、事件節流與 8 種遊戲事件同步提示）
+- **新增正式錄音需求規格**：[PHASE-4E-AUDIO-ASSET-SPEC.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-4E-AUDIO-ASSET-SPEC.md)
+- **修改既有檔案**：
+  - `src/renderer/game/hud.ts` — 僅於 Modern Mode 頂欄新增 `🔊 / 🔇` 靜音切換按鈕；Retro HUD 零改動
+  - `src/renderer/game/chase-scene.ts` — 僅於 Modern Mode 同步 `game_start`、`sprint_enter`、`danger_pulse`、`chaser_attack`、`vehicle_warning`、`pause`、`resume`、`game_finish` 8 種事件至 `audioManager`（只讀遊戲狀態）

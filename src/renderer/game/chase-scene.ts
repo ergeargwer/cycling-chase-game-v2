@@ -88,6 +88,7 @@ import {
   loadModernSweatTextures,
 } from './visual/effects/modern-vfx-system'
 import { CameraController } from './visual/modern/camera-controller'
+import { audioManager } from './audio/audio-manager'
 
 // ── 場景常數（地形數學已抽離至 visual/modern/terrain-model.ts）──
 
@@ -197,6 +198,11 @@ export class ChaseScene extends PIXI.Container {
   private modernCamera: CameraController | null = null
   private modernSweatFrames: PIXI.Texture[] = []
   private lastRoadKey = ''
+  private audioPrevSprint = false
+  private audioPrevAtk = false
+  private audioPrevPaused = false
+  private audioPrevFinished = false
+  private audioStartedCue = false
 
   constructor(
     app: PIXI.Application,
@@ -517,6 +523,11 @@ export class ChaseScene extends PIXI.Container {
     this.stars = []
     this.moonGfx = null
     this.lastRoadKey = ''
+    this.audioPrevSprint = false
+    this.audioPrevAtk = false
+    this.audioPrevPaused = false
+    this.audioPrevFinished = false
+    this.audioStartedCue = false
   }
 
   private _riderX(): number {
@@ -1890,6 +1901,16 @@ export class ChaseScene extends PIXI.Container {
     const chaserH = this._chaserHudHeight(riderGround)
 
     if (this.state.isPaused || this.state.isFinished) {
+      if (this.sessionStyle === 'modern') {
+        if (this.state.isPaused && !this.audioPrevPaused) {
+          audioManager.playEvent('pause')
+        }
+        if (this.state.isFinished && !this.audioPrevFinished) {
+          audioManager.playEvent('game_finish')
+        }
+        this.audioPrevPaused = this.state.isPaused
+        this.audioPrevFinished = this.state.isFinished
+      }
       if (this.modernCamera) {
         this.modernCamera.syncGameplayState({
           isRunning: this.state.isRunning,
@@ -1951,6 +1972,7 @@ export class ChaseScene extends PIXI.Container {
         })
       }
       this.modernVisual.update(dt, roadDelta)
+      this._syncModernAudioEvents()
     }
 
     this.roadDashes.forEach((d, i) => {
@@ -2161,6 +2183,41 @@ export class ChaseScene extends PIXI.Container {
         p.g.y = -10
       }
     }
+  }
+
+  private _syncModernAudioEvents() {
+    if (this.sessionStyle !== 'modern') return
+    if (!this.audioStartedCue) {
+      this.audioStartedCue = true
+      audioManager.playEvent('game_start')
+    }
+    if (this.audioPrevPaused && !this.state.isPaused) {
+      audioManager.playEvent('resume')
+    }
+    this.audioPrevPaused = this.state.isPaused
+    this.audioPrevFinished = this.state.isFinished
+
+    const powerRatio = this.state.targetPower > 0 ? this.state.currentPower / this.state.targetPower : 1
+    const isSprint = powerRatio >= 1.15
+    if (isSprint && !this.audioPrevSprint) {
+      audioManager.playEvent('sprint_enter')
+    }
+    this.audioPrevSprint = isSprint
+
+    if (this.state.isDanger) {
+      audioManager.playEvent('danger_pulse')
+    }
+
+    const isAtk = this.state.isDanger || this.state.dogState === 'returning'
+    if (isAtk && !this.audioPrevAtk) {
+      const isVehicle =
+        this.chaseTheme.id === 'dumptruck' ||
+        this.chaseTheme.id === 'firetruck' ||
+        this.chaseTheme.id === 'ambulance' ||
+        this.chaseTheme.id === 'grandma'
+      audioManager.playEvent(isVehicle ? 'vehicle_warning' : 'chaser_attack')
+    }
+    this.audioPrevAtk = isAtk
   }
 
   private _updateShake(dt: number) {
