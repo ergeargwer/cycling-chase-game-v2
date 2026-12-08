@@ -87,6 +87,7 @@ import {
   ModernVfxSystem,
   loadModernSweatTextures,
 } from './visual/effects/modern-vfx-system'
+import { CameraController } from './visual/modern/camera-controller'
 
 // ── 場景常數（地形數學已抽離至 visual/modern/terrain-model.ts）──
 
@@ -193,6 +194,7 @@ export class ChaseScene extends PIXI.Container {
   private modernVisual: ModernVisualSession | null = null
   private modernEnvTextures: ModernEnvironmentTextures | null = null
   private modernVfx: ModernVfxSystem | null = null
+  private modernCamera: CameraController | null = null
   private modernSweatFrames: PIXI.Texture[] = []
   private lastRoadKey = ''
 
@@ -309,6 +311,18 @@ export class ChaseScene extends PIXI.Container {
         this.modernVisual.registerModule(this.modernVfx)
         this.roadLayer.addChild(this.modernVfx.roadLightContainer)
         this.fxLayer.addChild(this.modernVfx.fxContainer)
+
+        this.modernCamera = new CameraController(
+          {
+            bgLayer: this.bgLayer,
+            midLayer: this.midLayer,
+            roadLayer: this.roadLayer,
+            gameLayer: this.gameLayer,
+            fxLayer: this.fxLayer,
+          },
+          this.modernVisual.safeArea,
+        )
+        this.modernVisual.registerModule(this.modernCamera)
       }
     }
 
@@ -484,6 +498,7 @@ export class ChaseScene extends PIXI.Container {
     this.modernVisual?.destroy()
     this.modernVisual = null
     this.modernVfx = null
+    this.modernCamera = null
     this.retroWorld?.destroy()
     this.retroWorld = null
     this.useRetroWorld = false
@@ -1875,6 +1890,18 @@ export class ChaseScene extends PIXI.Container {
     const chaserH = this._chaserHudHeight(riderGround)
 
     if (this.state.isPaused || this.state.isFinished) {
+      if (this.modernCamera) {
+        this.modernCamera.syncGameplayState({
+          isRunning: this.state.isRunning,
+          isPaused: this.state.isPaused,
+          isFinished: this.state.isFinished,
+          isDanger: false,
+          powerRatio: 1,
+          dogState: this.state.dogState,
+          shakeMul: this.chaseTheme.behavior.shakeMul,
+        })
+        this.modernCamera.update(dt, 0)
+      }
       this._redrawRoadSurface(progress)
       this._layoutTerrainProps()
       this._updateTerrainMinimap(progress)
@@ -1909,6 +1936,18 @@ export class ChaseScene extends PIXI.Container {
           riderHeight: this.riderRig ? this.riderRig.getVisualHeight() : MODERN_RIDER_DISPLAY_H,
           chaserX: this.chaserScreenX,
           chaserY: this._groundYAt(this.chaserScreenX),
+        })
+      }
+      if (this.modernCamera) {
+        const powerRatio = this.state.targetPower > 0 ? this.state.currentPower / this.state.targetPower : 1
+        this.modernCamera.syncGameplayState({
+          isRunning: this.state.isRunning,
+          isPaused: this.state.isPaused,
+          isFinished: this.state.isFinished,
+          isDanger: this.state.isDanger,
+          powerRatio,
+          dogState: this.state.dogState,
+          shakeMul: this.chaseTheme.behavior.shakeMul,
         })
       }
       this.modernVisual.update(dt, roadDelta)
@@ -2125,6 +2164,11 @@ export class ChaseScene extends PIXI.Container {
   }
 
   private _updateShake(dt: number) {
+    // Modern Mode 由 CameraController（統一世界震動）與 ModernVfxSystem（零重繪危險邊框）接管
+    if (this.modernCamera && this.modernVfx) {
+      this.dangerOverlay.visible = false
+      return
+    }
     const shakeMul = this.chaseTheme.behavior.shakeMul
     this.shakeAmount *= 0.82
     if (this.state.isDanger) {
