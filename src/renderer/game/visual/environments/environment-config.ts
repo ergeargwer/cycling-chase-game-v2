@@ -65,6 +65,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
     particleStyles: [{ type: 'stars', color: 0xffffff, density: 0.6 }],
     ambientEffects: ['stars'],
     hasArtRef: false,
+    layerAssets: {
+      L1: 'assets/environments/modern/shiba/l1-far.png',
+      L2: 'assets/environments/modern/shiba/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   bear: makeEnv('bear', {
     roadStyle: 'forest_trail',
@@ -74,6 +79,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       { type: 'falling_leaves', color: 0xc4783a, density: 0.5 },
     ],
     ambientEffects: ['stars', 'fireflies', 'falling_leaves'],
+    layerAssets: {
+      L1: 'assets/environments/modern/bear/l1-far.png',
+      L2: 'assets/environments/modern/bear/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   godzilla: makeEnv('godzilla', {
     roadStyle: 'urban_wet_asphalt',
@@ -82,6 +92,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       { type: 'neon_bokeh', color: 0xff5ca8, density: 0.7, additive: true },
     ],
     ambientEffects: ['stars', 'neon_bokeh'],
+    layerAssets: {
+      L1: 'assets/environments/modern/godzilla/l1-far.png',
+      L2: 'assets/environments/modern/godzilla/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   redlady: makeEnv('redlady', {
     roadStyle: 'cemetery_damp_lane',
@@ -90,6 +105,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       { type: 'will_o_wisp', color: 0x6ee7b7, density: 0.75, additive: true },
     ],
     ambientEffects: ['stars', 'will_o_wisp'],
+    layerAssets: {
+      L1: 'assets/environments/modern/redlady/l1-far.png',
+      L2: 'assets/environments/modern/redlady/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   jiangshi: makeEnv('jiangshi', {
     roadStyle: 'rural_village_road',
@@ -98,6 +118,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       { type: 'will_o_wisp', color: 0x5eead4, density: 0.65, additive: true },
     ],
     ambientEffects: ['stars', 'will_o_wisp'],
+    layerAssets: {
+      L1: 'assets/environments/modern/jiangshi/l1-far.png',
+      L2: 'assets/environments/modern/jiangshi/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   alien: makeEnv('alien', {
     roadStyle: 'farmland_lane',
@@ -106,6 +131,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       { type: 'ufo_lights', color: 0x2dd4bf, density: 0.7, additive: true },
     ],
     ambientEffects: ['stars', 'ufo_lights'],
+    layerAssets: {
+      L1: 'assets/environments/modern/alien/l1-far.png',
+      L2: 'assets/environments/modern/alien/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   dumptruck: makeEnv('dumptruck', {
     roadStyle: 'gravel_work_road',
@@ -114,6 +144,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       { type: 'dust', color: 0xc4a574, density: 0.9 },
     ],
     ambientEffects: ['stars', 'dust'],
+    layerAssets: {
+      L1: 'assets/environments/modern/dumptruck/l1-far.png',
+      L2: 'assets/environments/modern/dumptruck/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   foodpanda: makeEnv('foodpanda', {
     roadStyle: 'urban_wet_asphalt',
@@ -133,6 +168,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
     fogAlpha: 0.14,
     particleStyles: [{ type: 'stars', color: 0xffe4a0, density: 0.45 }],
     ambientEffects: ['stars'],
+    layerAssets: {
+      L1: 'assets/environments/modern/grandma/l1-far.png',
+      L2: 'assets/environments/modern/grandma/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   ambulance: makeEnv('ambulance', {
     roadStyle: 'hospital_avenue',
@@ -141,6 +181,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       { type: 'neon_bokeh', color: 0xef4444, density: 0.5, additive: true },
     ],
     ambientEffects: ['stars', 'neon_bokeh'],
+    layerAssets: {
+      L1: 'assets/environments/modern/ambulance/l1-far.png',
+      L2: 'assets/environments/modern/ambulance/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   firetruck: makeEnv('firetruck', {
     roadStyle: 'scorched_street',
@@ -150,6 +195,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       { type: 'smoke', color: 0x6b7280, density: 0.75 },
     ],
     ambientEffects: ['stars', 'embers', 'smoke', 'dust'],
+    layerAssets: {
+      L1: 'assets/environments/modern/firetruck/l1-far.png',
+      L2: 'assets/environments/modern/firetruck/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   bikini: makeEnv('bikini', {
     roadStyle: 'waterfront_promenade',
