@@ -191,9 +191,16 @@ export class CircularGauge extends PIXI.Container {
       .stroke({ color: 0xffffff, alpha: 0.08, width: this.lineW })
   }
 
+  private _lastGaugeKey = ''
+
   setValue(v: number, color?: number) {
+    const rounded = Math.round(v)
+    const nextColor = color !== undefined ? color : this._color
+    const key = `${rounded}:${nextColor}`
+    if (key === this._lastGaugeKey) return
+    this._lastGaugeKey = key
     this._value = v
-    if (color !== undefined) this._color = color
+    this._color = nextColor
     const pct = Math.max(0, Math.min(1.5, v / this._max))
     const start = -Math.PI * 0.75
     const end   = start + Math.PI * 1.5 * Math.min(1, pct)
@@ -207,7 +214,7 @@ export class CircularGauge extends PIXI.Container {
         .stroke({ color: this._color, width: this.lineW + 6, alpha: 0.18, cap: 'round' })
     }
 
-    this.valueText.text = String(Math.round(v))
+    this.valueText.text = String(rounded)
     this.valueText.style.fill = this._color
   }
 
@@ -275,8 +282,14 @@ export class MetricCard extends PIXI.Container {
     this.addChild(this.unitTxt)
   }
 
+  private _lastCardKey = ''
+
   setValue(v: string | number, color?: number) {
-    this.valueTxt.text = typeof v === 'number' ? String(Math.round(v)) : v
+    const str = typeof v === 'number' ? String(Math.round(v)) : v
+    const key = `${str}:${color ?? -1}`
+    if (key === this._lastCardKey) return
+    this._lastCardKey = key
+    this.valueTxt.text = str
     if (color !== undefined) {
       this.valueTxt.style.fill = color
       this.accentBar.clear()
@@ -314,9 +327,15 @@ export class ProgressBar extends PIXI.Container {
     this.addChild(this.glowG, this.fillG)
   }
 
+  private _lastProgKey = ''
+
   setProgress(t: number, color?: number) {
     const p = Math.max(0, Math.min(1, t))
-    if (color !== undefined) this.color = color
+    const nextColor = color !== undefined ? color : this.color
+    const key = `${Math.round(p * 400)}:${nextColor}`
+    if (key === this._lastProgKey) return
+    this._lastProgKey = key
+    this.color = nextColor
     const fw = Math.max(this.h, this.w * p)
 
     this.fillG.clear()
@@ -374,12 +393,17 @@ export class SegmentTimeline extends PIXI.Container {
     this.addChild(this.timeTxt)
   }
 
+  private _lastTlKey = ''
+
   update(
     segments: { name: string; durationMin: number; watts: number }[],
     segIdx: number,
     segElapsedSec: number,
     totalElapsedSec: number,
   ) {
+    const key = `${segments.length}:${segIdx}:${Math.floor(segElapsedSec)}:${Math.floor(totalElapsedSec)}`
+    if (key === this._lastTlKey) return
+    this._lastTlKey = key
     const finite = segments.filter(s => s.durationMin < 999)
     const totalMin = finite.reduce((a, s) => a + s.durationMin, 0) || 1
 
@@ -457,7 +481,13 @@ export class ThreatBar extends PIXI.Container {
     this.addChild(this.bar)
   }
 
+  private _lastDistKey = ''
+
   setDistance(dist: number, dogState: string) {
+    const rounded = Math.round(dist)
+    const key = `${rounded}:${dogState}`
+    if (key === this._lastDistKey) return
+    this._lastDistKey = key
     const t = Math.max(0, Math.min(1, dist / this.maxDist))
     let color: number = Theme.status.success
     let tag = ''

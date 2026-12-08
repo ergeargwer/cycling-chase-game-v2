@@ -31,10 +31,14 @@ export class GameHud extends PIXI.Container {
 
   // 底部 metrics
   private powerCard!: MetricCard
+  private speedCard: MetricCard | null = null
   private cadenceCard!: MetricCard
   private hrCard!: MetricCard
   private targetCard!: MetricCard
   private threatBar!: ThreatBar
+  private stateBadge: PIXI.Text | null = null
+  private _lastTimeStr = ''
+  private _lastPlanName = ''
 
   // 小狗標籤
   private dogLabel!: PIXI.Text
@@ -104,11 +108,12 @@ export class GameHud extends PIXI.Container {
     const borderAlpha = retro ? 0.55 : 0.12
     const borderColor = retro ? 0xfcfcfc : undefined
 
-    // ── 頂部玻璃條 ──
-    this.topPanel = createGlassPanel(W - 24, 96, {
+    // ── 頂部玻璃條（Modern: 76px 纖薄 Tactical Night-Sport Glassmorphism；Retro: 原樣 96px）──
+    const topH = retro ? 96 : 76
+    this.topPanel = createGlassPanel(W - 24, topH, {
       radius: panelRadius,
-      fillAlpha: panelAlpha,
-      borderAlpha,
+      fillAlpha: retro ? panelAlpha : 0.62,
+      borderAlpha: retro ? borderAlpha : 0.18,
       border: borderColor,
       fill: retro ? 0x0a0a12 : undefined,
     })
@@ -128,78 +133,106 @@ export class GameHud extends PIXI.Container {
 
     // 功率環
     this.ratioGauge = new CircularGauge({
-      radius: 34,
-      lineWidth: 6,
-      label: '完成率',
+      radius: retro ? 34 : 26,
+      lineWidth: retro ? 6 : 5,
+      label: retro ? '完成率' : '',
       unit: '%',
       max: 100,
     })
-    this.ratioGauge.x = 58
-    this.ratioGauge.y = 52
+    this.ratioGauge.x = retro ? 58 : 50
+    this.ratioGauge.y = retro ? 52 : 48
     this.addChild(this.ratioGauge)
 
     // 計時
     this.timeText = new PIXI.Text({
       text: '00:00',
-      style: textStyle({ size: 36, color: Theme.text.primary, weight: '700', mono: true, align: 'center' }),
+      style: textStyle({ size: retro ? 36 : 30, color: Theme.text.primary, weight: '700', mono: true, align: 'center' }),
     })
     this.timeText.anchor.set(0.5, 0)
     this.timeText.x = W / 2
-    this.timeText.y = 18
+    this.timeText.y = retro ? 18 : 14
     this.addChild(this.timeText)
 
     this.planNameText = new PIXI.Text({
       text: this.state.plan.name,
-      style: textStyle({ size: 12, color: Theme.text.muted, weight: '600', align: 'center' }),
+      style: textStyle({ size: retro ? 12 : 11, color: Theme.text.muted, weight: '600', align: 'center' }),
     })
     this.planNameText.anchor.set(0.5, 0)
     this.planNameText.x = W / 2
-    this.planNameText.y = 56
+    this.planNameText.y = retro ? 56 : 52
     this.addChild(this.planNameText)
+
+    // Modern 狀態標籤（SPRINT / DANGER 動態顯示，零多餘裝飾）
+    this.stateBadge = null
+    if (!retro) {
+      this.stateBadge = new PIXI.Text({
+        text: '',
+        style: textStyle({ size: 11, color: Theme.accent.cyan, weight: '700', mono: true }),
+      })
+      this.stateBadge.anchor.set(0, 0.5)
+      this.stateBadge.x = 90
+      this.stateBadge.y = 48
+      this.addChild(this.stateBadge)
+    }
 
     // BLE pill
     this.blePill = createStatusPill('模擬模式', Theme.status.muted)
-    this.blePill.root.x = W - 140
-    this.blePill.root.y = 22
+    this.blePill.root.x = W - (retro ? 140 : 186)
+    this.blePill.root.y = retro ? 22 : 34
     this.addChild(this.blePill.root)
 
     // 段落時間軸
     this.timeline = new SegmentTimeline(W - 24)
     this.timeline.x = 12
-    this.timeline.y = 118
+    this.timeline.y = retro ? 118 : 92
     this.addChild(this.timeline)
 
-    // ── 左下 metrics ──
-    const cardW = Math.min(130, (W - 48) / 4)
-    const cardY = H - 100
-    const gap = 10
+    // ── 左下 metrics（Modern: 5 張響應式碼表卡含速度 km/h；Retro: 原樣 4 卡）──
+    const threatW = Math.min(220, Math.max(160, W * 0.20))
+    const gap = W < 1000 ? 6 : 10
     const startX = 16
+    const availForCards = W - threatW - 48
+    const cardCount = retro ? 4 : 5
+    const cardW = retro
+      ? Math.min(130, (W - 48) / 4)
+      : Math.max(96, Math.min(126, Math.floor((availForCards - gap * (cardCount - 1)) / cardCount)))
+    const cardH = retro ? 72 : 66
+    const cardY = H - (retro ? 100 : 84)
 
-    this.powerCard = new MetricCard({ width: cardW, label: '功率', unit: 'W', accent: Theme.accent.cyan })
+    this.powerCard = new MetricCard({ width: cardW, height: cardH, label: '功率', unit: 'W', accent: Theme.accent.cyan })
     this.powerCard.x = startX
     this.powerCard.y = cardY
     this.addChild(this.powerCard)
 
-    this.targetCard = new MetricCard({ width: cardW, label: '目標', unit: 'W', accent: Theme.accent.blue })
+    this.targetCard = new MetricCard({ width: cardW, height: cardH, label: '目標', unit: 'W', accent: Theme.accent.blue })
     this.targetCard.x = startX + (cardW + gap)
     this.targetCard.y = cardY
     this.addChild(this.targetCard)
 
-    this.cadenceCard = new MetricCard({ width: cardW, label: '踏頻', unit: 'RPM', accent: Theme.accent.purple })
-    this.cadenceCard.x = startX + (cardW + gap) * 2
+    this.speedCard = null
+    if (!retro) {
+      this.speedCard = new MetricCard({ width: cardW, height: cardH, label: '時速', unit: 'KM/H', accent: Theme.accent.gold })
+      this.speedCard.x = startX + (cardW + gap) * 2
+      this.speedCard.y = cardY
+      this.addChild(this.speedCard)
+    }
+
+    const cadIdx = retro ? 2 : 3
+    this.cadenceCard = new MetricCard({ width: cardW, height: cardH, label: '踏頻', unit: 'RPM', accent: Theme.accent.purple })
+    this.cadenceCard.x = startX + (cardW + gap) * cadIdx
     this.cadenceCard.y = cardY
     this.addChild(this.cadenceCard)
 
-    this.hrCard = new MetricCard({ width: cardW, label: '心率', unit: 'BPM', accent: Theme.status.danger })
-    this.hrCard.x = startX + (cardW + gap) * 3
+    const hrIdx = retro ? 3 : 4
+    this.hrCard = new MetricCard({ width: cardW, height: cardH, label: '心率', unit: 'BPM', accent: Theme.status.danger })
+    this.hrCard.x = startX + (cardW + gap) * hrIdx
     this.hrCard.y = cardY
     this.addChild(this.hrCard)
 
     // ── 右下 距離威脅條 ──
-    const threatW = Math.min(220, W * 0.22)
     this.threatBar = new ThreatBar(threatW, GameState.MAX_DIST)
     this.threatBar.x = W - threatW - 16
-    this.threatBar.y = H - 90
+    this.threatBar.y = H - (retro ? 90 : 76)
     this.addChild(this.threatBar)
 
     // ── 小狗浮動標籤 ──
@@ -240,12 +273,12 @@ export class GameHud extends PIXI.Container {
     this.addChild(this.restBanner)
 
     // ── 暫停按鈕 ──
-    this.pauseBtn = createButton('❚❚', 44, 44, {
+    this.pauseBtn = createButton('❚❚', retro ? 44 : 40, retro ? 44 : 40, {
       variant: 'ghost',
       onClick: () => this.onPauseToggle?.(),
     })
-    this.pauseBtn.root.x = W - 60
-    this.pauseBtn.root.y = 54
+    this.pauseBtn.root.x = W - (retro ? 60 : 58)
+    this.pauseBtn.root.y = retro ? 54 : 28
     this.addChild(this.pauseBtn.root)
 
     // ── 暫停覆蓋層 ──
@@ -386,9 +419,30 @@ export class GameHud extends PIXI.Container {
     // gauge
     this.ratioGauge.setValue(ratioPct, color)
 
-    // time
-    this.timeText.text = s.formatTime(s.totalElapsedSec)
-    this.planNameText.text = s.plan.name
+    // time (dirty-checked)
+    const timeStr = s.formatTime(s.totalElapsedSec)
+    if (timeStr !== this._lastTimeStr) {
+      this._lastTimeStr = timeStr
+      this.timeText.text = timeStr
+    }
+    if (s.plan.name !== this._lastPlanName) {
+      this._lastPlanName = s.plan.name
+      this.planNameText.text = s.plan.name
+    }
+
+    // Modern top-bar tactical status badge (Sprint / Danger)
+    if (this.stateBadge) {
+      if (s.isDanger) {
+        this.stateBadge.text = '⚠ DANGER'
+        this.stateBadge.style.fill = Theme.status.danger
+      } else if (s.powerRatio >= 1.15) {
+        this.stateBadge.text = '⚡ SPRINT'
+        this.stateBadge.style.fill = Theme.accent.gold
+      } else {
+        this.stateBadge.text = this.chaserShortName ? `VS ${this.chaserShortName}` : ''
+        this.stateBadge.style.fill = Theme.text.muted
+      }
+    }
 
     // timeline
     this.timeline.update(
@@ -398,9 +452,13 @@ export class GameHud extends PIXI.Container {
       s.totalElapsedSec,
     )
 
-    // metrics
+    // metrics (all dirty-checked)
     this.powerCard.setValue(s.currentPower, color)
     this.targetCard.setValue(s.targetPower, Theme.accent.blue)
+    if (this.speedCard) {
+      const estKmh = Math.round(Math.max(1.5, s.currentPower / 25) * 4.2)
+      this.speedCard.setValue(estKmh, s.powerRatio >= 1.15 ? Theme.accent.gold : Theme.text.primary)
+    }
     this.cadenceCard.setValue(s.currentCadence || '—', Theme.accent.purple)
     this.hrCard.setValue(s.currentHr || '—', Theme.status.danger)
 

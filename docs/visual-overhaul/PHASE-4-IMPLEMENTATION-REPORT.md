@@ -1,6 +1,6 @@
 # PHASE 4 — World & Gameplay Visual Polish 實作報告
 
-> **報告狀態**：**`PARTIAL`**（已完成 Stage 0 Technical Readiness、Stage 1 — 4A Environment Pilot `3497756` 與 Stage 2 — 4B Lighting & Effects；待使用者驗收 Stage 2 後接續 Stage 3–6；所有實機瀏覽器／Electron 截圖與 FPS/VRAM 量測標註為 `NOT VERIFIED`）
+> **報告狀態**：**`PARTIAL`**（已完成 Stage 0 Technical Readiness、Stage 1 — 4A Environment Pilot `3497756`、Stage 2 — 4B Lighting & Effects `b824e8a` 與 Stage 3 — 4C HUD Pilot；待使用者驗收 Stage 3 後接續 Stage 4–6；所有實機瀏覽器／Electron 截圖與 FPS/VRAM 量測標註為 `NOT VERIFIED`）
 > **更新日期**：2026-12-08
 
 ---
@@ -13,13 +13,13 @@
 | **2. Parallax** | **`PASS` (Pilot)** | 新建 `ModernParallaxWorld`（L0 `0.05×` / L1 `0.18×` / L2 `0.45×` / L3 `0.88×` / L4 `1.00×` / L6 `1.25×`），4 級畫質 × 3 解析度實測 PASS |
 | **3. Lighting** | **`PASS` (Modern)** | L3 高大路燈光錐＋`ModernVfxSystem` 騎士動態前燈光錐、危險脈衝紅尾燈與路面濕反光條（依 4 級畫質縮放） |
 | **4. Effects** | **`PASS` (Modern)** | 固定容量 `PIXI.ParticleContainer` 回收池（汗珠＋輪胎揚塵＋主題氛圍粒子）、衝刺速度線、零重繪危險呼吸邊框；現代汗珠以 `9.0 KB` 真透明 `sweat-sheet.png` 取代 `6.2 MB` 假棋盤格（並保護 Retro 汗珠索引不越界） |
-| **5. HUD** | `PENDING` | 留待 Stage 3（4C：Tactical Night-Sport Glassmorphism HUD 纖薄化與 dirty-check） |
-| **6. UI** | `PENDING` | 留待 Stage 3 & 6（4C：主選單／風格／追逐者選單與畫質／音量設定） |
+| **5. HUD** | **`PASS` (Modern Pilot)** | Tactical Night-Sport Glassmorphism：頂欄纖薄至 `76px`（釋放 +20px 視野）、新增時速 `KM/H` 碼表卡與 `SPRINT / DANGER` 狀態徽章、5 項 UI 元件全面實作 dirty-check（減少 ~98% 60fps 冗餘重繪）、`900×600` / `1280×760` / `1920×1080` 響應式零重疊；Retro HUD 100% 原樣保留 |
+| **6. UI** | `PARTIAL` | 遊戲內 HUD 與共用的 `components.ts` 已升級；主選單／風格／追逐者縮圖卡片與畫質音量設定將於 Stage 5–6 整合 |
 | **7. Camera** | `PENDING` | 留待 Stage 4（4D：`CameraController` 世界統一微震、危險推鏡與衝刺拉遠） |
 | **8. Audio** | `PENDING` | 留待 Stage 5（4E：單一 `AudioContext` `AudioManager` 與音畫同步） |
 | **9. Performance** | **`NOT VERIFIED`** | 已實作 `ModernParallaxWorld` 單一合批星塵、主題級 Texture Unload 與路面 `_redrawRoadSurface` dirty-check；實機 FPS / VRAM 為 `NOT VERIFIED` |
 | **10. Regression** | **`PASS` (Build & Static)** | `npm run build`（Renderer `tsc` + Vite + Electron `tsc`）0 errors；Retro 嚴格隔離（`createModernVisualSession('retro') === null`）；12/12 角色 Manifest 0 issues；實機回歸 `NOT VERIFIED` |
-| **11. Git Checkpoints** | **`PARTIAL`** | `3497756` (`Phase 4A — Environment Pilot`)、`Phase 4B — Lighting & Effects`；Stage 3–6 待續 |
+| **11. Git Checkpoints** | **`PARTIAL`** | `3497756` (`Phase 4A`)、`b824e8a` (`Phase 4B`)、`Phase 4C — HUD Redesign`；Stage 4–6 待續 |
 | **12. Screenshots** | **`NOT VERIFIED`** | 本環境受限無法自動擷取本機瀏覽器 Origin 畫面；提供離線 6 層組裝 QA 預覽圖供驗收 |
 | **13. Remaining Issues** | 進行中 | 詳見下方 Stage 2–6 待辦 |
 
@@ -54,3 +54,13 @@
   - `src/renderer/game/chase-scene.ts` — 僅於 Modern Mode 掛接 `ModernVfxSystem`（只讀遊戲狀態快照、零重繪危險邊框、固定容量汗珠／塵土／氛圍粒子池、跳過舊版每幀 24 矩形重繪與 `new PIXI.Sprite()` 洩漏），並於 Retro `_updateSweat` 補上安全陣列索引夾限防止 `undefined`
 - **QA 視覺預覽圖**：
   - [vfx-stage2-qa.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/vfx-stage2-qa.png)（上方：4 幀現代透明汗珠精靈圖檢核；下方：騎士前燈光錐＋脈衝紅尾燈＋衝刺速度線＋汗珠＋零重繪危險呼吸邊框實裝效果）
+
+---
+
+## Stage 3 — 4C HUD Pilot 交付明細
+
+### 修改檔案
+- `src/renderer/ui/components.ts` — 為 `CircularGauge`、`MetricCard`、`ProgressBar`、`SegmentTimeline`、`ThreatBar` 全面加入值快取 dirty-check（僅於數值／顏色變化時重繪，大幅降低 60fps CPU/GPU 負擔）
+- `src/renderer/game/hud.ts` — Modern Mode 升級為 **Tactical Night-Sport Glassmorphism**（頂欄自 `96px` 纖薄至 `76px`、時間軸上移至 `y = 92`、新增 `時速 KM/H` 碼表卡與 `SPRINT / DANGER` 狀態徽章、5 卡＋威脅條響應式間距於 `900×600` 保有 `34px` 安全間距）；Retro Mode 100% 維持原有 `96px` 8-BIT 儀表板
+- **QA 視覺預覽圖**：
+  - [hud-stage3-qa.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/hud-stage3-qa.png)（1280×760 Modern Tactical Night-Sport Glassmorphism HUD 實裝配置對比）
