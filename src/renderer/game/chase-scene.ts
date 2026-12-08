@@ -83,6 +83,10 @@ import {
   unloadModernEnvironmentTextures,
   type ModernEnvironmentTextures,
 } from './visual/environments/modern-parallax-world'
+import {
+  ModernVfxSystem,
+  loadModernSweatTextures,
+} from './visual/effects/modern-vfx-system'
 
 // ── 場景常數（地形數學已抽離至 visual/modern/terrain-model.ts）──
 
@@ -188,6 +192,8 @@ export class ChaseScene extends PIXI.Container {
   /** 現代視覺設計系統邊界實例（Retro Mode 下固定為 null，嚴格隔離） */
   private modernVisual: ModernVisualSession | null = null
   private modernEnvTextures: ModernEnvironmentTextures | null = null
+  private modernVfx: ModernVfxSystem | null = null
+  private modernSweatFrames: PIXI.Texture[] = []
   private lastRoadKey = ''
 
   constructor(
@@ -292,6 +298,18 @@ export class ChaseScene extends PIXI.Container {
         this._buildRoad()
         this._buildLamps()
       }
+      if (this.modernVisual) {
+        this.modernVfx = new ModernVfxSystem(
+          this.modernVisual.environment,
+          this.modernVisual.safeArea,
+          this.modernVisual.quality,
+          this.modernVisual.vfx,
+          this.modernSweatFrames,
+        )
+        this.modernVisual.registerModule(this.modernVfx)
+        this.roadLayer.addChild(this.modernVfx.roadLightContainer)
+        this.fxLayer.addChild(this.modernVfx.fxContainer)
+      }
     }
 
     this._buildRider()
@@ -362,6 +380,9 @@ export class ChaseScene extends PIXI.Container {
 
     // Modern Mode 專屬：載入 Pilot A (Rider)、Pilot B (Shiba) 與 Pilot C (Dumptruck) 新素材（Retro Mode 絕不載入）
     if (style === 'modern') {
+      if (this.modernSweatFrames.length === 0) {
+        this.modernSweatFrames = await loadModernSweatTextures()
+      }
       this.riderModernTextures = await loadModernPartBundle(RIDER_MODERN_PARTS)
       if (this.chaseTheme.id === 'shiba') {
         this.chaserModernTextures = await loadModernPartBundle(
@@ -462,6 +483,7 @@ export class ChaseScene extends PIXI.Container {
     this.chaserModernActor = null
     this.modernVisual?.destroy()
     this.modernVisual = null
+    this.modernVfx = null
     this.retroWorld?.destroy()
     this.retroWorld = null
     this.useRetroWorld = false
@@ -1873,6 +1895,22 @@ export class ChaseScene extends PIXI.Container {
       this.retroWorld.setGroundY(this._baseGroundY())
       this.retroWorld.update(roadDelta, (x) => this._groundYAt(x))
     } else if (this.modernVisual) {
+      if (this.modernVfx) {
+        const powerRatio = this.state.targetPower > 0 ? this.state.currentPower / this.state.targetPower : 1
+        const threatRatio = Math.max(0, Math.min(1, 1 - this.state.distance / 40))
+        this.modernVfx.syncGameplayState({
+          speedKmh: Math.round(speed * 4.2),
+          powerRatio,
+          isNervous: this.state.isNervous,
+          isDanger: this.state.isDanger,
+          threatRatio,
+          riderX: this._riderX(),
+          riderY: riderGround,
+          riderHeight: this.riderRig ? this.riderRig.getVisualHeight() : MODERN_RIDER_DISPLAY_H,
+          chaserX: this.chaserScreenX,
+          chaserY: this._groundYAt(this.chaserScreenX),
+        })
+      }
       this.modernVisual.update(dt, roadDelta)
     }
 
@@ -2103,6 +2141,11 @@ export class ChaseScene extends PIXI.Container {
       this.gameLayer.x = this.gameLayer.y = 0
     }
 
+    if (this.modernVfx) {
+      // Modern Mode 由 ModernVfxSystem 零重繪危險邊框接管，跳過舊版每幀 clear/24-rect 重繪
+      this.dangerOverlay.visible = false
+      return
+    }
     if (this.dangerAlpha > 0.01) {
       const W = this.app.screen.width
       const H = this.app.screen.height
@@ -2124,6 +2167,9 @@ export class ChaseScene extends PIXI.Container {
   }
 
   private _updateSweat(dt: number) {
+    // Modern Mode 由 ModernVfxSystem 固定容量 ParticleContainer 汗珠池接管
+    if (this.modernVfx) return
+    if (this.sweatTextures.length === 0) return
     const rate = this.state.isDanger ? 4 : this.state.isNervous ? 1.5 : 0
     if (rate > 0) {
       this.sweatTimer += dt * rate
@@ -2141,8 +2187,8 @@ export class ChaseScene extends PIXI.Container {
       p.life -= dt
       p.sprite.alpha = Math.max(0, p.life / p.maxLife)
       const frame = Math.min(
-        Math.floor((1 - p.life / p.maxLife) * SWEAT_COLS),
-        SWEAT_COLS - 1)
+        Math.floor((1 - p.life / p.maxLife) * this.sweatTextures.length),
+        this.sweatTextures.length - 1)
       p.sprite.texture = this.sweatTextures[frame]
       if (p.life <= 0) {
         this.fxLayer.removeChild(p.sprite)
