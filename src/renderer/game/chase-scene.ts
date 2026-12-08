@@ -77,6 +77,12 @@ import {
   createModernVisualSession,
   type ModernVisualSession,
 } from './visual/modern/modern-renderer-boundary'
+import {
+  ModernParallaxWorld,
+  loadModernEnvironmentTextures,
+  unloadModernEnvironmentTextures,
+  type ModernEnvironmentTextures,
+} from './visual/environments/modern-parallax-world'
 
 // ── 場景常數（地形數學已抽離至 visual/modern/terrain-model.ts）──
 
@@ -181,6 +187,8 @@ export class ChaseScene extends PIXI.Container {
   private useRetroWorld = false
   /** 現代視覺設計系統邊界實例（Retro Mode 下固定為 null，嚴格隔離） */
   private modernVisual: ModernVisualSession | null = null
+  private modernEnvTextures: ModernEnvironmentTextures | null = null
+  private lastRoadKey = ''
 
   constructor(
     app: PIXI.Application,
@@ -256,9 +264,34 @@ export class ChaseScene extends PIXI.Container {
         this._buildLamps()
       }
     } else {
-      this._buildBackground()
-      this._buildRoad()
-      this._buildLamps()
+      // Modern Mode：若當前主題具備 Phase 4A 多層電影視差素材，掛載 ModernParallaxWorld；否則安全沿用既有背景
+      if (this.modernEnvTextures && this.modernEnvTextures.themeId !== this.chaseTheme.id) {
+        await unloadModernEnvironmentTextures(this.modernEnvTextures)
+        this.modernEnvTextures = null
+      }
+      const envTex = this.modernVisual
+        ? (this.modernEnvTextures?.themeId === this.chaseTheme.id
+          ? this.modernEnvTextures
+          : await loadModernEnvironmentTextures(this.modernVisual.environment))
+        : null
+      if (envTex && this.modernVisual) {
+        this.modernEnvTextures = envTex
+        const world = new ModernParallaxWorld(
+          this.modernVisual.environment,
+          envTex,
+          this.modernVisual.safeArea,
+          this.modernVisual.quality,
+          (x) => this._groundYAt(x),
+        )
+        this.modernVisual.registerModule(world)
+        this.bgLayer.addChild(world.backContainer)
+        this.fxLayer.addChild(world.foreContainer)
+        this._buildRoad()
+      } else {
+        this._buildBackground()
+        this._buildRoad()
+        this._buildLamps()
+      }
     }
 
     this._buildRider()
@@ -446,6 +479,7 @@ export class ChaseScene extends PIXI.Container {
     this.leafParticles = []
     this.stars = []
     this.moonGfx = null
+    this.lastRoadKey = ''
   }
 
   private _riderX(): number {
@@ -1268,6 +1302,9 @@ export class ChaseScene extends PIXI.Container {
   private _redrawRoadSurface(progress: number) {
     const W = this.app.screen.width
     const H = this.app.screen.height
+    const roadKey = `${W}x${H}:${Math.round(progress * 10000)}`
+    if (roadKey === this.lastRoadKey) return
+    this.lastRoadKey = roadKey
     const bg = this.chaseTheme.background
     const samples = Math.max(24, Math.ceil(W / 40))
     const topPts: number[] = []

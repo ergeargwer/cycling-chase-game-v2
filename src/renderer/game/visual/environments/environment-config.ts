@@ -15,14 +15,15 @@ import type {
 function buildDefaultLayers(
   farTint: number,
   midTint: number,
+  assets?: Partial<Record<'L1' | 'L2' | 'L3' | 'L4' | 'L6', string>>,
 ): readonly ModernParallaxLayerSpec[] {
   return [
     { layer: 'L0', speed: MODERN_PARALLAX_SPEED.L0, assetPath: null },
-    { layer: 'L1', speed: MODERN_PARALLAX_SPEED.L1, assetPath: null, tint: farTint },
-    { layer: 'L2', speed: MODERN_PARALLAX_SPEED.L2, assetPath: null, tint: midTint },
-    { layer: 'L3', speed: MODERN_PARALLAX_SPEED.L3, assetPath: null },
-    { layer: 'L4', speed: MODERN_PARALLAX_SPEED.L4, assetPath: null },
-    { layer: 'L6', speed: MODERN_PARALLAX_SPEED.L6, assetPath: null, alpha: 0.75 },
+    { layer: 'L1', speed: MODERN_PARALLAX_SPEED.L1, assetPath: assets?.L1 ?? null, tint: farTint },
+    { layer: 'L2', speed: MODERN_PARALLAX_SPEED.L2, assetPath: assets?.L2 ?? null, tint: midTint },
+    { layer: 'L3', speed: MODERN_PARALLAX_SPEED.L3, assetPath: assets?.L3 ?? null },
+    { layer: 'L4', speed: MODERN_PARALLAX_SPEED.L4, assetPath: assets?.L4 ?? null },
+    { layer: 'L6', speed: MODERN_PARALLAX_SPEED.L6, assetPath: assets?.L6 ?? null, alpha: 0.75 },
   ]
 }
 
@@ -34,6 +35,7 @@ function makeEnv(
     particleStyles: ModernParticleStyle[]
     ambientEffects: AmbientEffectType[]
     hasArtRef?: boolean
+    layerAssets?: Partial<Record<'L1' | 'L2' | 'L3' | 'L4' | 'L6', string>>
   },
 ): ModernEnvironmentConfig {
   const palette = getThemeColorPalette(themeId)
@@ -47,6 +49,7 @@ function makeEnv(
     parallaxLayers: buildDefaultLayers(
       palette.environment.farMist,
       palette.environment.midTone,
+      opts.layerAssets,
     ),
     roadStyle: opts.roadStyle,
     particleStyles: opts.particleStyles,
@@ -119,6 +122,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       { type: 'neon_bokeh', color: 0xff6b9d, density: 0.75, additive: true },
     ],
     ambientEffects: ['stars', 'neon_bokeh'],
+    layerAssets: {
+      L1: 'assets/environments/modern/foodpanda/l1-far.png',
+      L2: 'assets/environments/modern/foodpanda/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
   grandma: makeEnv('grandma', {
     roadStyle: 'alley_pavement',
