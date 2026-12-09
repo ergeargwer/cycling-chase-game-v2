@@ -208,6 +208,11 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       { type: 'water_sparkle', color: 0x7dd3fc, density: 0.65, additive: true },
     ],
     ambientEffects: ['stars', 'water_sparkle'],
+    layerAssets: {
+      L1: 'assets/environments/modern/bikini/l1-far.png',
+      L2: 'assets/environments/modern/bikini/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
   }),
 }
 

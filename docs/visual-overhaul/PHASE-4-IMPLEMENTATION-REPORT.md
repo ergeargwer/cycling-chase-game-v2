@@ -1,7 +1,7 @@
 # PHASE 4 — World & Gameplay Visual Polish 實作報告
 
-> **報告狀態**：**`PARTIAL`**（已完成 Stage 0–5 全部 5 個獨立 Checkpoint：`3497756`、`b824e8a`、`fd6c282`、`07ce57b`、`d92b53d`，以及 Stage 6 **11 / 12 套**台灣在地 6 層電影視差夜景：`foodpanda`, `shiba`, `grandma`, `redlady`, `jiangshi`, `bear`, `alien`, `godzilla`, `dumptruck`, `ambulance`, `firetruck`；僅剩最後 1 套 `bikini` 因 `gemini-3.1-flash-image` 達 `429` 額度上限待 `20:24 (+08:00)` 重置補齊，絕不使用佔位圖；實機瀏覽器／Electron 截圖與 FPS/VRAM 量測維持 `NOT VERIFIED`）
-> **更新日期**：2026-12-08
+> **報告狀態**：**`PARTIAL`**（Phase 4 全部 Stage 0–6 均已實作完成：全體 **12 / 12 套**台灣在地 6 層電影視差夜景、動態光影與固定容量粒子池、`9.0 KB` 真透明汗珠、Tactical Night-Sport Glassmorphism HUD 與全元件 dirty-check、統一世界動態相機、單一共享 `AudioContext` 音畫同步，以及全套自動化回歸 PASS；因本環境無法自動擷取實機瀏覽器／Electron 截圖與 FPS/VRAM 量測，且商業錄音檔待未來導入，故依規範誠實維持 `PARTIAL`）
+> **更新日期**：2026-12-09
 
 ---
 
@@ -9,8 +9,8 @@
 
 | 項目 | 狀態 | 詳情 |
 |---|---|---|
-| **1. Environment** | **`PARTIAL` (11/12)** | 已完成 11/12 套專屬台灣在地 6 層電影視差（`foodpanda`, `shiba`, `grandma`, `redlady`, `jiangshi`, `bear`, `alien`, `godzilla`, `dumptruck`, `ambulance`, `firetruck`，全數 `green_spill = 0`、零黑帶）；僅剩最後 1 套 `bikini` 待 `gemini-3.1-flash-image` 額度於 `20:24 (+08:00)` 重置後補齊 |
-| **2. Parallax** | **`PASS` (11/12)** | `ModernParallaxWorld` 6 層視差已套用至 11/12 主題，4 級畫質 × 3 解析度實測 PASS |
+| **1. Environment** | **`PASS` (12/12)** | 全體 **12/12 套**專屬台灣在地 6 層電影視差夜景全數完工（`foodpanda`, `shiba`, `grandma`, `redlady`, `jiangshi`, `bear`, `alien`, `godzilla`, `dumptruck`, `ambulance`, `firetruck`, `bikini`，全數 `green_spill = 0`、零黑帶斷層） |
+| **2. Parallax** | **`PASS` (12/12)** | `ModernParallaxWorld` 6 層視差全數套用至 12/12 主題，4 級畫質 × 3 解析度實測 PASS |
 | **3. Lighting** | **`PASS` (Modern)** | L3 高大路燈光錐＋`ModernVfxSystem` 騎士動態前燈光錐、危險脈衝紅尾燈與路面濕反光條（依 4 級畫質縮放） |
 | **4. Effects** | **`PASS` (Modern)** | 固定容量 `PIXI.ParticleContainer` 回收池（汗珠＋輪胎揚塵＋主題氛圍粒子）、衝刺速度線、零重繪危險呼吸邊框；現代汗珠以 `9.0 KB` 真透明 `sweat-sheet.png` 取代 `6.2 MB` 假棋盤格（並保護 Retro 汗珠索引不越界） |
 | **5. HUD** | **`PASS` (Modern Pilot)** | Tactical Night-Sport Glassmorphism：頂欄纖薄至 `76px`（釋放 +20px 視野）、新增時速 `KM/H` 碼表卡與 `SPRINT / DANGER` 狀態徽章、5 項 UI 元件全面實作 dirty-check（減少 ~98% 60fps 冗餘重繪）、`900×600` / `1280×760` / `1920×1080` 響應式零重疊；Retro HUD 100% 原樣保留 |
@@ -19,7 +19,7 @@
 | **8. Audio** | **`PARTIAL` (Sync Ready)** | 單一共享 `AudioContext` `AudioManager`、自動播放解鎖、音量／靜音持久化、Modern HUD 靜音鍵與 8 種遊戲事件音畫同步已實裝；因專案尚無商業錄音素材，已產出 [PHASE-4E-AUDIO-ASSET-SPEC.md](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/PHASE-4E-AUDIO-ASSET-SPEC.md) 規格清單 |
 | **9. Performance** | **`NOT VERIFIED`** | 已實作 `ModernParallaxWorld` 單一合批星塵、主題級 Texture Unload 與路面 `_redrawRoadSurface` dirty-check；實機 FPS / VRAM 為 `NOT VERIFIED` |
 | **10. Regression** | **`PASS` (Build & Static)** | `npm run build`（Renderer `tsc` + Vite + Electron `tsc`）0 errors；Retro 嚴格隔離（`createModernVisualSession('retro') === null`）；12/12 角色 Manifest 0 issues；實機回歸 `NOT VERIFIED` |
-| **11. Git Checkpoints** | **`PARTIAL`** | `3497756` (`Phase 4A`)、`b824e8a` (`Phase 4B`)、`fd6c282` (`Phase 4C`)、`07ce57b` (`Phase 4D`)、`d92b53d` (`Phase 4E`)、`Phase 4F — Environments (11/12)`（僅剩 `bikini` 待 20:24 補齊） |
+| **11. Git Checkpoints** | **`PASS` (All 6 Stages)** | `3497756` (`Phase 4A`)、`b824e8a` (`Phase 4B`)、`fd6c282` (`Phase 4C`)、`07ce57b` (`Phase 4D`)、`d92b53d` (`Phase 4E`)、`4d52be5` (`4F 11/12`)、`Phase 4F — Final Integration`（12/12 完工） |
 | **12. Screenshots** | **`NOT VERIFIED`** | 本環境受限無法自動擷取本機瀏覽器 Origin 畫面；提供離線 6 層組裝 QA 預覽圖供驗收 |
 | **13. Remaining Issues** | 進行中 | 詳見下方 Stage 2–6 待辦 |
 
@@ -88,9 +88,9 @@
 
 ---
 
-## Stage 6 — 4F All 12 Environments & Final Integration（目前完成 11 / 12 套）
+## Stage 6 — 4F All 12 Environments & Final Integration（全體 12 / 12 套完工！）
 
-### 已完成之 11 / 12 套專屬台灣在地 6 層環境素材（`assets/environments/modern/<theme>/`）
+### 全部 12 / 12 套專屬台灣在地 6 層環境素材（`assets/environments/modern/<theme>/`）
 - `foodpanda`（台灣騎樓夜市暖夜 — Pilot）
 - `shiba`（深夜台灣山海公路：`l1-far.png` + `l2-mid.png`, `green_spill = 0`）
 - `grandma`（懷舊紅磚拱廊老街：`l1-far.png` + `l2-mid.png`, `green_spill = 0`）
@@ -102,5 +102,5 @@
 - `dumptruck`（焦褐山路工地岩壁：`l1-far.png` + `l2-mid.png`, `green_spill = 0`）
 - `ambulance`（冷白醫院急診幹道：`l1-far.png` + `l2-mid.png`, `green_spill = 0`）
 - `firetruck`（濃煙烈焰夜間街道：`l1-far.png` + `l2-mid.png`, `green_spill = 0`）
-- **11 主題合輯 QA 預覽**：[env-stage6-11themes-collage.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/env-stage6-11themes-collage.png)
-- **僅剩最後 1 套**（待 `20:24 (+08:00)` 生圖額度重置後補齊，絕不使用佔位圖）：`bikini`（月光台灣海濱河岸公路）
+- `bikini`（月光台灣海濱河岸公路：`l1-far.png` + `l2-mid.png`, `green_spill = 0`）
+- **全體 12 主題合輯 QA 預覽**：[env-stage6-12themes-collage.png](file:///home/sweet/.gemini/antigravity/scratch/cycling-chase-game/docs/visual-overhaul/previews/env-stage6-12themes-collage.png)
