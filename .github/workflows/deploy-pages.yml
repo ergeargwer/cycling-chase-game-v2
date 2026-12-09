@@ -38,8 +38,8 @@ jobs:
       - name: Build web
         run: npm run build:web
         env:
-          # project site: https://<user>.github.io/cycling-chase-game/
-          VITE_BASE: /cycling-chase-game/
+          # 自動對應當前 repo 名稱（如 /cycling-chase-game-v2/）
+          VITE_BASE: /${{ github.event.repository.name }}/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
