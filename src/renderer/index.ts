@@ -10,6 +10,7 @@ import { MenuScene }   from './scenes/menu-scene'
 import { StyleSelectScene } from './scenes/style-select-scene'
 import { PlanScene }   from './scenes/plan-scene'
 import { BleBridge }   from './utils/ble-bridge'
+import { trackChaseStart, trackChaseFinish } from './utils/analytics'
 
 /**
  * 注意：不可在此檔使用 top-level await。
@@ -145,6 +146,7 @@ async function bootstrap() {
     }
     app.stage.addChild(chaseScene)
     screen = 'chase'
+    trackChaseStart(currentThemeId, state.visualStyle, plan.name)
   }
 
   // ── BLE events ───────────────────────────────────────────
@@ -173,11 +175,19 @@ async function bootstrap() {
 
   // ── Training tick ────────────────────────────────────────
 
+  let finishTracked = false
   setInterval(() => {
-    if (screen !== 'chase') return
+    if (screen !== 'chase') {
+      finishTracked = false
+      return
+    }
     state.tick(watts => {
       if (!state.simMode) BleBridge.setPower(watts).catch(() => {})
     })
+    if (state.isFinished && !finishTracked) {
+      finishTracked = true
+      trackChaseFinish(currentThemeId, state.visualStyle, state.plan.name)
+    }
   }, 1000)
 
   // ── Frame loop ───────────────────────────────────────────
