@@ -53,10 +53,13 @@ import {
   GRANDMA_LAYOUT,
 } from './visual/characters/rig/vehicle-rig'
 import {
+  UfoHoverActor,
+  ALIEN_UFO_MODERN_PARTS,
+} from './visual/characters/rig/ufo-hover-actor'
+import {
   CreatureSpriteActor,
   SHIBA_SHEET_SPEC,
   BEAR_SHEET_SPEC,
-  ALIEN_SHEET_SPEC,
   GODZILLA_SHEET_SPEC,
   JIANGSHI_SHEET_SPEC,
   FOODPANDA_SHEET_SPEC,
@@ -151,7 +154,7 @@ export class ChaseScene extends PIXI.Container {
   private riderModernTextures: LoadedPartTextures | null = null
   private chaserRunSprite!:  PIXI.AnimatedSprite
   private chaserAtkSprite!:  PIXI.AnimatedSprite
-  private chaserModernActor: CreatureSpriteActor | VehicleRig | null = null
+  private chaserModernActor: CreatureSpriteActor | VehicleRig | UfoHoverActor | null = null
   private chaserModernTextures: LoadedPartTextures | null = null
 
   private sweatParticles: SweatParticle[] = []
@@ -413,9 +416,7 @@ export class ChaseScene extends PIXI.Container {
           createCreaturePartBundleSpec(BEAR_SHEET_SPEC),
         )
       } else if (this.chaseTheme.id === 'alien') {
-        this.chaserModernTextures = await loadModernPartBundle(
-          createCreaturePartBundleSpec(ALIEN_SHEET_SPEC),
-        )
+        this.chaserModernTextures = await loadModernPartBundle(ALIEN_UFO_MODERN_PARTS)
       } else if (this.chaseTheme.id === 'godzilla') {
         this.chaserModernTextures = await loadModernPartBundle(
           createCreaturePartBundleSpec(GODZILLA_SHEET_SPEC),
@@ -1543,8 +1544,8 @@ export class ChaseScene extends PIXI.Container {
       }
       if (this.chaseTheme.id === 'alien') {
         const targetH = resolveTargetDisplayHeight('alien', this.modernVisual.safeArea)
-        this.chaserModernActor = new CreatureSpriteActor(
-          ALIEN_SHEET_SPEC,
+        this.chaserModernActor = new UfoHoverActor(
+          'alien',
           this.chaserModernTextures,
           targetH,
           animMul,
@@ -2113,6 +2114,8 @@ export class ChaseScene extends PIXI.Container {
       this.chaserModernActor.root.visible = visible
       if (this.chaserModernActor instanceof VehicleRig) {
         this.chaserModernActor.setVehicleState(showAtk ? 'aggressive' : 'chase')
+      } else if (this.chaserModernActor instanceof UfoHoverActor) {
+        this.chaserModernActor.setUfoState(showAtk ? 'aggressive' : 'chase')
       } else {
         this.chaserModernActor.setAnimState(showAtk ? 'attack' : 'run')
       }

@@ -316,21 +316,21 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
     rigType: 'creature_sheet',
     modernAssetPath: 'assets/characters/modern/alien',
     sourceAsset: 'assets/alien.png',
-    targetDisplayHeight: 220,
+    targetDisplayHeight: 280,
     aspectRatio: 1.05,
     anchor: DEFAULT_ANCHOR,
     baselineOffsetPx: 0,
-    frontEdgeOffsetRatio: 0.44,
-    labelAnchorYRatio: 1.05,
+    frontEdgeOffsetRatio: 0.46,
+    labelAnchorYRatio: 1.04,
     palette: {
       primary: 0x94a3b8,
       secondary: 0x0f172a,
-      accentGlow: 0x2dd4bf, // 電漿光輪＋發光眼
+      accentGlow: 0x2dd4bf, // 懸浮飛碟牽引光束＋環狀艙燈
       outlineInk: INK_COLORS.coolOutline,
     },
     rimLight: { mode: 'theme', widthPx: 3, alpha: 0.7 },
-    animationStates: [{ name: 'run', frameCount: 8, fps: 12, loop: true }],
-    attackStates: [{ name: 'telekinetic_reach', frameCount: 4, fps: 11, loop: true }],
+    animationStates: [{ name: 'hover_scan', frameCount: 1, fps: 12, loop: true }],
+    attackStates: [{ name: 'tractor_beam', frameCount: 1, fps: 12, loop: true }],
     assetScale: 1,
     legacy: {
       spriteSrc: 'assets/alien.png',
