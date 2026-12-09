@@ -141,7 +141,7 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
       outlineInk: INK_COLORS.coolOutline,
     },
     rimLight: { mode: 'theme', widthPx: 3, alpha: 0.6 },
-    animationStates: [{ name: 'scooter_cruise', frameCount: 1, fps: 12, loop: true }],
+    animationStates: [{ name: 'scooter_cruise', frameCount: 3, fps: 3, loop: true }],
     attackStates: [{ name: 'scooter_turbo_roar', frameCount: 1, fps: 12, loop: true }],
     assetScale: 1,
     legacy: {

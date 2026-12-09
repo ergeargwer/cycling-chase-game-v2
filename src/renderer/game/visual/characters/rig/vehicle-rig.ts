@@ -75,6 +75,8 @@ export const BEAR_MODERN_PARTS: ModernPartBundleSpec = {
   characterId: 'bear',
   parts: {
     chassisChase: 'assets/characters/modern/bear/chassis_chase.png',
+    chassisChasePush: 'assets/characters/modern/bear/chassis_chase_push.png',
+    chassisChaseGlide: 'assets/characters/modern/bear/chassis_chase_glide.png',
     chassisAggressive: 'assets/characters/modern/bear/chassis_aggressive.png',
     wheel: 'assets/characters/modern/bear/wheel.png',
   },
@@ -226,15 +228,15 @@ export const GRANDMA_LAYOUT: VehicleRigLayout = {
   enableHeadlight: true,
 }
 
-/** 台灣黑熊滑板車（茄芷袋＋台啤造型瓶）Hero Reference 實測校準佈局 */
+/** 台灣黑熊滑板車（茄芷袋＋台啤造型瓶，三動作循環）Hero Reference 實測校準佈局 */
 export const BEAR_SCOOTER_LAYOUT: VehicleRigLayout = {
   canonicalHeight: 460,
-  wheelRadius: 26.4,
+  wheelRadius: 26.3,
   wheelContentRatio: 224 / 256,
   rearWheel: { x: -51.1, y: -26.4 },
-  frontWheel: { x: 161.7, y: -26.4 },
-  chassisPos: { x: 0, y: 13.3 },
-  chassisTargetWidth: 402.4,
+  frontWheel: { x: 161.5, y: -26.4 },
+  chassisPos: { x: 0, y: 15.5 },
+  chassisTargetWidth: 402.0,
   dumpBedPivot: { x: 0, y: 0 },
   dumpBedTargetWidth: 1,
   dumpBedAnchorY: 0.5,
@@ -276,6 +278,9 @@ export class VehicleRig implements ModernCharacterActor {
   private readonly dumpBedSprite: PIXI.Sprite
   private readonly chassisChaseSprite: PIXI.Sprite
   private readonly chassisAggressiveSprite: PIXI.Sprite
+  private readonly chassisChaseCycle: PIXI.Texture[]
+  private chaseAnimPhase = 0
+  private lastChaseFrameIdx = 0
 
   // 獨立旋轉輪組
   private readonly wheelLayer = new PIXI.Container()
@@ -314,6 +319,19 @@ export class VehicleRig implements ModernCharacterActor {
     this.beaconMode = layout.beaconMode ?? 'amber_single'
     this.particleMode = layout.particleMode ?? 'exhaust_smoke'
     this.attachmentMode = layout.attachmentMode ?? 'dump_bed'
+
+    const baseChaseTex = textures.chassisChase ?? PIXI.Texture.WHITE
+    if (textures.chassisChasePush && textures.chassisChaseGlide) {
+      // 滑板車自然節奏：單腳著地蹬推 -> 後腳抬離 -> 雙腳站立滑行（短暫保持）
+      this.chassisChaseCycle = [
+        textures.chassisChasePush,
+        baseChaseTex,
+        textures.chassisChaseGlide,
+        textures.chassisChaseGlide,
+      ]
+    } else {
+      this.chassisChaseCycle = [baseChaseTex]
+    }
 
     // 1. 雙層重型接觸陰影
     this.shadowSoft
@@ -558,6 +576,17 @@ export class VehicleRig implements ModernCharacterActor {
     this.wheelAngle = (this.wheelAngle + angularVel * dt) % (Math.PI * 2)
     this.rearWheelSprite.rotation = this.wheelAngle
     this.frontWheelSprite.rotation = this.wheelAngle
+
+    // 1b. 多幀 CHASE 動作循環（如滑板車黑熊：單腳著地推行 → 抬腳蹬離 → 雙腳站立滑行）
+    if (!isAgg && this.chassisChaseCycle.length > 1) {
+      const stepsPerSec = Math.min(4.2, Math.max(2.2, roadSpeedPxPerSec / 160))
+      this.chaseAnimPhase = (this.chaseAnimPhase + dt * stepsPerSec) % this.chassisChaseCycle.length
+      const frameIdx = Math.floor(this.chaseAnimPhase)
+      if (frameIdx !== this.lastChaseFrameIdx) {
+        this.lastChaseFrameIdx = frameIdx
+        this.chassisChaseSprite.texture = this.chassisChaseCycle[frameIdx]
+      }
+    }
 
     // 2. 重型柴油引擎車身微震 + 貨斗獨立重量彈跳（不破壞結構）
     const vibAmp = isAgg ? 3.2 : 1.6
