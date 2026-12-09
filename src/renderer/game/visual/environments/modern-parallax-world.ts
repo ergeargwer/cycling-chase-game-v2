@@ -292,8 +292,8 @@ export class ModernParallaxWorld implements ModernVisualModule {
       this.skyGfx.rect(0, i * (skyH / bands), W, bandH).fill({ color: col })
     }
 
-    // L0 月亮安全座標（保證低於 topHudSafeY + 34px）
-    this.moonContainer.x = W * 0.84
+    // L0 月亮安全座標（保證低於 topHudSafeY 且避開右上路線剖面小地圖）
+    this.moonContainer.x = W * 0.70
     this.moonContainer.y = Math.max(area.topHudSafeY + 42, H * 0.19)
 
     // L1 遠景山巒／天際線（寬高比鎖定無變形，底緣延伸至 gY + 60）
