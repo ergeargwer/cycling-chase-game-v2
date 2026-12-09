@@ -329,8 +329,8 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
       outlineInk: INK_COLORS.coolOutline,
     },
     rimLight: { mode: 'theme', widthPx: 3, alpha: 0.7 },
-    animationStates: [{ name: 'hover_scan', frameCount: 1, fps: 12, loop: true }],
-    attackStates: [{ name: 'tractor_beam', frameCount: 1, fps: 12, loop: true }],
+    animationStates: [{ name: 'hover_scan', frameCount: 2, fps: 3, loop: true }],
+    attackStates: [{ name: 'tractor_beam', frameCount: 2, fps: 6, loop: true }],
     assetScale: 1,
     legacy: {
       spriteSrc: 'assets/alien.png',

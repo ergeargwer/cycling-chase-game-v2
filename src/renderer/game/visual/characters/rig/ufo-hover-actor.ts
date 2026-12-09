@@ -23,7 +23,9 @@ export const ALIEN_UFO_MODERN_PARTS: ModernPartBundleSpec = {
   characterId: 'alien',
   parts: {
     ufoChase: 'assets/characters/modern/alien/ufo_chase.png',
+    ufoChaseAlt: 'assets/characters/modern/alien/ufo_chase_alt.png',
     ufoAggressive: 'assets/characters/modern/alien/ufo_aggressive.png',
+    ufoAggressiveAlt: 'assets/characters/modern/alien/ufo_aggressive_alt.png',
   },
 }
 
@@ -62,13 +64,18 @@ export class UfoHoverActor implements ModernCharacterActor {
   private readonly rimPulseGlow: PIXI.Graphics
 
   private readonly texChase: PIXI.Texture
+  private readonly texChaseAlt: PIXI.Texture
   private readonly texAggressive: PIXI.Texture
+  private readonly texAggressiveAlt: PIXI.Texture
   private readonly animSpeedMultiplier: number
 
   private currentScale = 1
   private currentState: UfoVisualState = 'chase'
   private aggressiveBlend = 0
   private ringPhase = 0
+  private lightFramePhase = 0
+  private isAltLightFrame = false
+  private lastAppliedTex: PIXI.Texture
   private lastQualityTier: QualityTier = 'ULTRA'
 
   constructor(
@@ -81,7 +88,10 @@ export class UfoHoverActor implements ModernCharacterActor {
     this.animSpeedMultiplier = clamp(animSpeedMultiplier, 0.5, 2)
 
     this.texChase = textures.ufoChase ?? PIXI.Texture.WHITE
+    this.texChaseAlt = textures.ufoChaseAlt ?? this.texChase
     this.texAggressive = textures.ufoAggressive ?? this.texChase
+    this.texAggressiveAlt = textures.ufoAggressiveAlt ?? this.texAggressive
+    this.lastAppliedTex = this.texChase
 
     this.root = new PIXI.Container()
     this.root.label = `modern-ufo-${id}`
@@ -136,8 +146,18 @@ export class UfoHoverActor implements ModernCharacterActor {
   setUfoState(state: UfoVisualState): void {
     if (state === this.currentState) return
     this.currentState = state
-    this.saucerSprite.texture =
-      state === 'aggressive' ? this.texAggressive : this.texChase
+    this.syncSaucerTexture()
+  }
+
+  private syncSaucerTexture(): void {
+    const targetTex =
+      this.currentState === 'aggressive'
+        ? (this.isAltLightFrame ? this.texAggressiveAlt : this.texAggressive)
+        : (this.isAltLightFrame ? this.texChaseAlt : this.texChase)
+    if (targetTex !== this.lastAppliedTex) {
+      this.lastAppliedTex = targetTex
+      this.saucerSprite.texture = targetTex
+    }
   }
 
   getRingCountForQuality(): number {
@@ -196,15 +216,36 @@ export class UfoHoverActor implements ModernCharacterActor {
     // 推進反重力光環相位移（由路面往飛碟底部上升）
     this.ringPhase = (this.ringPhase + dt * lerp(0.55, 1.15, this.aggressiveBlend)) % 1
 
+    // 飛碟燈光與駕駛動作幀輪換：CHASE 柔和交替（約 2.6 Hz）、AGGRESSIVE 急閃警示（約 5.8 Hz）
+    const lightHz = lerp(2.6, 5.8, this.aggressiveBlend)
+    this.lightFramePhase = (this.lightFramePhase + dt * lightHz) % 2
+    const nextAlt = this.lightFramePhase >= 1
+    if (nextAlt !== this.isAltLightFrame) {
+      this.isAltLightFrame = nextAlt
+      this.syncSaucerTexture()
+    }
+
     this.redrawBeamAndGround(t, bobY, tier)
     this.redrawRimPulse(t, tier)
   }
 
   private redrawBeamAndGround(t: number, bobY: number, tier: QualityTier): void {
     const aggr = this.aggressiveBlend
+    const alt = this.isAltLightFrame
     const emitterX = this.saucerPivot.position.x + lerp(2, 10, aggr)
     const emitterY = SAUCER_HOVER_CENTER_Y + bobY + SAUCER_EMITTER_OFFSET_Y
     const pulse = 0.88 + 0.12 * Math.sin(t * 9.5)
+
+    // 依當前燈光幀同步牽引光束與地面光池色溫
+    const outerColor =
+      aggr > 0.4
+        ? (alt ? 0xfb923c : 0x2dd4bf)
+        : (alt ? 0xc084fc : 0x22d3ee)
+    const coreColor =
+      aggr > 0.4
+        ? (alt ? 0xfef08a : 0xcffafe)
+        : (alt ? 0xf5d0fe : 0xa5f3fc)
+    const ringColor = alt ? 0xfde047 : 0xa5f3fc
 
     // ── 地面懸浮／牽引光池 ──
     const groundCenterX = lerp(emitterX + 10, emitterX + 64, aggr)
@@ -216,11 +257,11 @@ export class UfoHoverActor implements ModernCharacterActor {
     this.groundGlow.clear()
     this.groundGlow
       .ellipse(groundCenterX, 0, groundRx, groundRy)
-      .fill({ color: aggr > 0.4 ? 0x2dd4bf : 0x22d3ee, alpha: groundOuterAlpha })
+      .fill({ color: outerColor, alpha: groundOuterAlpha })
     if (tier !== 'PERFORMANCE') {
       this.groundGlow
         .ellipse(groundCenterX + 4, 0, groundRx * 0.56, groundRy * 0.58)
-        .fill({ color: 0xa5f3fc, alpha: groundInnerAlpha })
+        .fill({ color: coreColor, alpha: groundInnerAlpha })
     }
 
     // ── 牽引光束外錐 ──
@@ -237,7 +278,7 @@ export class UfoHoverActor implements ModernCharacterActor {
         botRight, 4,
         botLeft, 4,
       ])
-      .fill({ color: aggr > 0.4 ? 0x2dd4bf : 0x22d3ee, alpha: outerBeamAlpha })
+      .fill({ color: outerColor, alpha: outerBeamAlpha })
 
     // ── 牽引光束內層亮核 ──
     this.beamCore.clear()
@@ -254,7 +295,7 @@ export class UfoHoverActor implements ModernCharacterActor {
           coreBotRight, 2,
           coreBotLeft, 2,
         ])
-        .fill({ color: 0xcffafe, alpha: coreAlpha })
+        .fill({ color: coreColor, alpha: coreAlpha })
     }
 
     // ── 反重力上升光環（主要於 AGGRESSIVE 強光催促時浮現）──
@@ -275,7 +316,7 @@ export class UfoHoverActor implements ModernCharacterActor {
         if (alpha > 0.02) {
           this.ringGraphics
             .ellipse(ringX, ringY, rx, ry)
-            .stroke({ width: lerp(2.8, 1.8, u), color: 0xa5f3fc, alpha })
+            .stroke({ width: lerp(2.8, 1.8, u), color: ringColor, alpha })
         }
       }
     }
@@ -285,9 +326,9 @@ export class UfoHoverActor implements ModernCharacterActor {
     this.rimPulseGlow.clear()
     if (tier === 'PERFORMANCE') return
 
-    // 沿飛碟中段環形艙燈順時針輪動高亮光點（7 顆燈珠位置）
+    // 沿飛碟中段環形艙燈順時針輪動高亮光點（7 顆燈珠位置，色溫與動作幀同步）
     const podCount = 7
-    const activeFloat = (t * lerp(4.5, 9.0, this.aggressiveBlend)) % podCount
+    const activeFloat = (t * lerp(4.5, 9.5, this.aggressiveBlend)) % podCount
     for (let i = 0; i < podCount; i++) {
       const frac = i / (podCount - 1) // 0..1 左到右
       const angle = (frac - 0.5) * Math.PI * 0.86
@@ -299,10 +340,14 @@ export class UfoHoverActor implements ModernCharacterActor {
       )
       const glow = clamp(1 - dist * 0.65, 0, 1)
       if (glow > 0.05) {
+        const podColor =
+          this.aggressiveBlend > 0.5
+            ? (this.isAltLightFrame ? (i % 2 === 0 ? 0xf97316 : 0xe0f2fe) : 0x67e8f9)
+            : (this.isAltLightFrame ? (i % 2 === 0 ? 0xfbbf24 : 0xe879f9) : 0x38bdf8)
         this.rimPulseGlow
           .ellipse(px, py, 12 + glow * 4, 4.5 + glow * 1.5)
           .fill({
-            color: this.aggressiveBlend > 0.5 ? 0x67e8f9 : 0x38bdf8,
+            color: podColor,
             alpha: glow * lerp(0.32, 0.56, this.aggressiveBlend),
           })
       }
