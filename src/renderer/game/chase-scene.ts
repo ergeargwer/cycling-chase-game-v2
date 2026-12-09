@@ -51,6 +51,8 @@ import {
   REDLADY_LAYOUT,
   GRANDMA_MODERN_PARTS,
   GRANDMA_LAYOUT,
+  BEAR_MODERN_PARTS,
+  BEAR_SCOOTER_LAYOUT,
 } from './visual/characters/rig/vehicle-rig'
 import {
   UfoHoverActor,
@@ -59,7 +61,6 @@ import {
 import {
   CreatureSpriteActor,
   SHIBA_SHEET_SPEC,
-  BEAR_SHEET_SPEC,
   GODZILLA_SHEET_SPEC,
   JIANGSHI_SHEET_SPEC,
   FOODPANDA_SHEET_SPEC,
@@ -412,9 +413,7 @@ export class ChaseScene extends PIXI.Container {
           createCreaturePartBundleSpec(SHIBA_SHEET_SPEC),
         )
       } else if (this.chaseTheme.id === 'bear') {
-        this.chaserModernTextures = await loadModernPartBundle(
-          createCreaturePartBundleSpec(BEAR_SHEET_SPEC),
-        )
+        this.chaserModernTextures = await loadModernPartBundle(BEAR_MODERN_PARTS)
       } else if (this.chaseTheme.id === 'alien') {
         this.chaserModernTextures = await loadModernPartBundle(ALIEN_UFO_MODERN_PARTS)
       } else if (this.chaseTheme.id === 'godzilla') {
@@ -1531,11 +1530,11 @@ export class ChaseScene extends PIXI.Container {
       }
       if (this.chaseTheme.id === 'bear') {
         const targetH = resolveTargetDisplayHeight('bear', this.modernVisual.safeArea)
-        this.chaserModernActor = new CreatureSpriteActor(
-          BEAR_SHEET_SPEC,
+        this.chaserModernActor = new VehicleRig(
+          'bear',
           this.chaserModernTextures,
           targetH,
-          animMul,
+          BEAR_SCOOTER_LAYOUT,
         )
         this.chaserModernActor.applyLighting(this.modernVisual.lighting)
         this.chaserModernActor.root.y = groundY

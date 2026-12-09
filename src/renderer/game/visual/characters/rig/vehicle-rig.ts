@@ -71,6 +71,15 @@ export const GRANDMA_MODERN_PARTS: ModernPartBundleSpec = {
   },
 }
 
+export const BEAR_MODERN_PARTS: ModernPartBundleSpec = {
+  characterId: 'bear',
+  parts: {
+    chassisChase: 'assets/characters/modern/bear/chassis_chase.png',
+    chassisAggressive: 'assets/characters/modern/bear/chassis_aggressive.png',
+    wheel: 'assets/characters/modern/bear/wheel.png',
+  },
+}
+
 /** 依畫質層級決定粒子池上限（角色本身四種畫質皆維持完整解析度） */
 export const VEHICLE_EXHAUST_BUDGET: Record<QualityTier, number> = {
   ULTRA: 24,
@@ -215,6 +224,28 @@ export const GRANDMA_LAYOUT: VehicleRigLayout = {
   attachmentMode: 'none',
   wheelsBehindBody: true,
   enableHeadlight: true,
+}
+
+/** 台灣黑熊滑板車（茄芷袋＋台啤造型瓶）Hero Reference 實測校準佈局 */
+export const BEAR_SCOOTER_LAYOUT: VehicleRigLayout = {
+  canonicalHeight: 460,
+  wheelRadius: 26.4,
+  wheelContentRatio: 224 / 256,
+  rearWheel: { x: -51.1, y: -26.4 },
+  frontWheel: { x: 161.7, y: -26.4 },
+  chassisPos: { x: 0, y: 13.3 },
+  chassisTargetWidth: 402.4,
+  dumpBedPivot: { x: 0, y: 0 },
+  dumpBedTargetWidth: 1,
+  dumpBedAnchorY: 0.5,
+  exhaustTip: { x: 0, y: 0 },
+  headlightPos: { x: 0, y: 0 },
+  beaconPos: { x: 0, y: 0 },
+  beaconMode: 'none',
+  particleMode: 'none',
+  attachmentMode: 'none',
+  wheelsBehindBody: true,
+  enableHeadlight: false,
 }
 
 interface ExhaustParticleSlot {
