@@ -53,6 +53,8 @@ import {
   GRANDMA_LAYOUT,
   BEAR_MODERN_PARTS,
   BEAR_SCOOTER_LAYOUT,
+  FOODPANDA_MODERN_PARTS,
+  FOODPANDA_4MICA_LAYOUT,
 } from './visual/characters/rig/vehicle-rig'
 import {
   UfoHoverActor,
@@ -63,7 +65,6 @@ import {
   SHIBA_SHEET_SPEC,
   GODZILLA_SHEET_SPEC,
   JIANGSHI_SHEET_SPEC,
-  FOODPANDA_SHEET_SPEC,
   BIKINI_SHEET_SPEC,
   createCreaturePartBundleSpec,
 } from './visual/characters/animation/creature-sprite-actor'
@@ -425,9 +426,7 @@ export class ChaseScene extends PIXI.Container {
           createCreaturePartBundleSpec(JIANGSHI_SHEET_SPEC),
         )
       } else if (this.chaseTheme.id === 'foodpanda') {
-        this.chaserModernTextures = await loadModernPartBundle(
-          createCreaturePartBundleSpec(FOODPANDA_SHEET_SPEC),
-        )
+        this.chaserModernTextures = await loadModernPartBundle(FOODPANDA_MODERN_PARTS)
       } else if (this.chaseTheme.id === 'bikini') {
         this.chaserModernTextures = await loadModernPartBundle(
           createCreaturePartBundleSpec(BIKINI_SHEET_SPEC),
@@ -1582,11 +1581,11 @@ export class ChaseScene extends PIXI.Container {
       }
       if (this.chaseTheme.id === 'foodpanda') {
         const targetH = resolveTargetDisplayHeight('foodpanda', this.modernVisual.safeArea)
-        this.chaserModernActor = new CreatureSpriteActor(
-          FOODPANDA_SHEET_SPEC,
+        this.chaserModernActor = new VehicleRig(
+          'foodpanda',
           this.chaserModernTextures,
           targetH,
-          animMul,
+          FOODPANDA_4MICA_LAYOUT,
         )
         this.chaserModernActor.applyLighting(this.modernVisual.lighting)
         this.chaserModernActor.root.y = groundY

@@ -82,6 +82,16 @@ export const BEAR_MODERN_PARTS: ModernPartBundleSpec = {
   },
 }
 
+export const FOODPANDA_MODERN_PARTS: ModernPartBundleSpec = {
+  characterId: 'foodpanda',
+  parts: {
+    chassisChase: 'assets/characters/modern/foodpanda/chassis_chase.png',
+    chassisChaseAlt: 'assets/characters/modern/foodpanda/chassis_chase_alt.png',
+    chassisAggressive: 'assets/characters/modern/foodpanda/chassis_aggressive.png',
+    wheel: 'assets/characters/modern/foodpanda/wheel.png',
+  },
+}
+
 /** 依畫質層級決定粒子池上限（角色本身四種畫質皆維持完整解析度） */
 export const VEHICLE_EXHAUST_BUDGET: Record<QualityTier, number> = {
   ULTRA: 24,
@@ -250,6 +260,28 @@ export const BEAR_SCOOTER_LAYOUT: VehicleRigLayout = {
   enableHeadlight: false,
 }
 
+/** Foodpanda 外送員（SYM 4MICA 商用機車＋後座方形粉紅外送箱）Hero Reference 實測校準佈局 */
+export const FOODPANDA_4MICA_LAYOUT: VehicleRigLayout = {
+  canonicalHeight: 460,
+  wheelRadius: 65.7,
+  wheelContentRatio: 224 / 256,
+  rearWheel: { x: -175.8, y: -65.7 },
+  frontWheel: { x: 206.4, y: -65.7 },
+  chassisPos: { x: 0, y: 15.6 },
+  chassisTargetWidth: 573.4,
+  dumpBedPivot: { x: 0, y: 0 },
+  dumpBedTargetWidth: 1,
+  dumpBedAnchorY: 0.5,
+  exhaustTip: { x: 0, y: 0 },
+  headlightPos: { x: 212.7, y: -213.5 },
+  beaconPos: { x: 0, y: 0 },
+  beaconMode: 'none',
+  particleMode: 'none',
+  attachmentMode: 'none',
+  wheelsBehindBody: true,
+  enableHeadlight: true,
+}
+
 interface ExhaustParticleSlot {
   readonly particle: PIXI.Particle
   active: boolean
@@ -329,6 +361,9 @@ export class VehicleRig implements ModernCharacterActor {
         textures.chassisChaseGlide,
         textures.chassisChaseGlide,
       ]
+    } else if (textures.chassisChaseAlt) {
+      // 雙幀急趕循環（如 SYM 4MICA 外送員：常態急趕 <-> 手機導航超時閃紅／催油門）
+      this.chassisChaseCycle = [baseChaseTex, textures.chassisChaseAlt]
     } else {
       this.chassisChaseCycle = [baseChaseTex]
     }
