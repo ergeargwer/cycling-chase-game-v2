@@ -684,6 +684,53 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
       ],
     },
   },
+
+  // ── 14. 單車競速大軍（職業公路車集團催促遭遇）────────────
+  peloton: {
+    id: 'peloton',
+    role: 'chaser',
+    name: '單車競速大軍',
+    shortName: '集團',
+    tier: 'M',
+    rigType: 'creature_sheet',
+    modernAssetPath: 'assets/characters/modern/peloton',
+    sourceAsset: 'assets/bikini.png',
+    targetDisplayHeight: 238,
+    aspectRatio: 1.28,
+    anchor: DEFAULT_ANCHOR,
+    baselineOffsetPx: 0,
+    frontEdgeOffsetRatio: 0.48,
+    labelAnchorYRatio: 1.06,
+    palette: {
+      primary: 0xdc2626,
+      secondary: 0xeab308,
+      accentGlow: 0x38bdf8, // 職業競速集團車衣與反光號碼牌
+      outlineInk: INK_COLORS.coolOutline,
+    },
+    rimLight: { mode: 'theme', widthPx: 3, alpha: 0.65 },
+    animationStates: [{ name: 'peloton_cruise', frameCount: 4, fps: 10, loop: true }],
+    attackStates: [{ name: 'peloton_surge_signal', frameCount: 4, fps: 12, loop: true }],
+    assetScale: 1,
+    legacy: {
+      spriteSrc: 'assets/bikini.png',
+      assetAlias: 'chaser-peloton',
+      legacyDisplayHeight: 300,
+      sheetSize: [1320, 398],
+      primaryFrames: [
+        { x: 12,   y: 0, w: 207, h: 199 },
+        { x: 231,  y: 0, w: 207, h: 194 },
+        { x: 451,  y: 0, w: 206, h: 199 },
+        { x: 670,  y: 0, w: 207, h: 194 },
+        { x: 889,  y: 0, w: 207, h: 194 },
+        { x: 1109, y: 0, w: 206, h: 194 },
+      ],
+      secondaryFrames: [
+        { x: 12,  y: 199, w: 207, h: 195 },
+        { x: 231, y: 211, w: 207, h: 183 },
+        { x: 450, y: 199, w: 207, h: 195 },
+      ],
+    },
+  },
 }
 
 export const CHASER_IDS = [
@@ -700,6 +747,7 @@ export const CHASER_IDS = [
   'firetruck',
   'bikini',
   'marathon',
+  'peloton',
 ] as const
 
 export type ChaserId = (typeof CHASER_IDS)[number]

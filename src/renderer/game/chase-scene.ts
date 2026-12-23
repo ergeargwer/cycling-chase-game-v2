@@ -65,6 +65,10 @@ import {
   MARATHON_CROWD_MODERN_PARTS,
 } from './visual/characters/rig/marathon-crowd-actor'
 import {
+  PelotonCrowdActor,
+  PELOTON_CROWD_MODERN_PARTS,
+} from './visual/characters/rig/peloton-crowd-actor'
+import {
   CreatureSpriteActor,
   SHIBA_SHEET_SPEC,
   GODZILLA_SHEET_SPEC,
@@ -160,7 +164,7 @@ export class ChaseScene extends PIXI.Container {
   private riderModernTextures: LoadedPartTextures | null = null
   private chaserRunSprite!:  PIXI.AnimatedSprite
   private chaserAtkSprite!:  PIXI.AnimatedSprite
-  private chaserModernActor: CreatureSpriteActor | VehicleRig | UfoHoverActor | MarathonCrowdActor | null = null
+  private chaserModernActor: CreatureSpriteActor | VehicleRig | UfoHoverActor | MarathonCrowdActor | PelotonCrowdActor | null = null
   private chaserModernTextures: LoadedPartTextures | null = null
 
   private sweatParticles: SweatParticle[] = []
@@ -437,6 +441,8 @@ export class ChaseScene extends PIXI.Container {
         )
       } else if (this.chaseTheme.id === 'marathon') {
         this.chaserModernTextures = await loadModernPartBundle(MARATHON_CROWD_MODERN_PARTS)
+      } else if (this.chaseTheme.id === 'peloton') {
+        this.chaserModernTextures = await loadModernPartBundle(PELOTON_CROWD_MODERN_PARTS)
       } else if (this.chaseTheme.id === 'dumptruck') {
         this.chaserModernTextures = await loadModernPartBundle(DUMPTRUCK_MODERN_PARTS)
       } else if (this.chaseTheme.id === 'firetruck') {
@@ -1624,6 +1630,19 @@ export class ChaseScene extends PIXI.Container {
         this.gameLayer.addChild(this.chaserModernActor.root)
         return
       }
+      if (this.chaseTheme.id === 'peloton') {
+        const targetH = resolveTargetDisplayHeight('peloton', this.modernVisual.safeArea)
+        this.chaserModernActor = new PelotonCrowdActor(
+          'peloton',
+          this.chaserModernTextures,
+          targetH,
+          animMul,
+        )
+        this.chaserModernActor.applyLighting(this.modernVisual.lighting)
+        this.chaserModernActor.root.y = groundY
+        this.gameLayer.addChild(this.chaserModernActor.root)
+        return
+      }
       if (this.chaseTheme.id === 'dumptruck') {
         const targetH = resolveTargetDisplayHeight('dumptruck', this.modernVisual.safeArea)
         this.chaserModernActor = new VehicleRig(
@@ -2135,6 +2154,8 @@ export class ChaseScene extends PIXI.Container {
         this.chaserModernActor.setUfoState(showAtk ? 'aggressive' : 'chase')
       } else if (this.chaserModernActor instanceof MarathonCrowdActor) {
         this.chaserModernActor.setCrowdState(showAtk ? 'aggressive' : 'chase')
+      } else if (this.chaserModernActor instanceof PelotonCrowdActor) {
+        this.chaserModernActor.setPelotonState(showAtk ? 'aggressive' : 'chase')
       } else {
         this.chaserModernActor.setAnimState(showAtk ? 'attack' : 'run')
       }

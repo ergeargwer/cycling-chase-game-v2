@@ -273,6 +273,25 @@ export const THEME_COLOR_PALETTES: Record<string, ThemeColorPalette> = {
       secondaryAccent: 0xf43f5e,
     },
   },
+  peloton: {
+    group: 'urban_neon',
+    environment: {
+      skyTop: 0x060b1a,
+      skyHorizon: 0x132242,
+      farMist: 0x101d38,
+      midTone: 0x162440,
+      roadBase: 0x1c222e,
+      roadEdge: 0x64748b,
+      roadDash: 0xeab308,
+      roadside: 0x0f1520,
+    },
+    focalLight: {
+      keyLight: 0xf8fafc,
+      rimLight: 0xef4444,
+      lampGlow: 0xfacc15,
+      secondaryAccent: 0x38bdf8,
+    },
+  },
 }
 
 export function getThemeColorPalette(themeId: string): ThemeColorPalette {

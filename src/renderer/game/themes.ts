@@ -976,6 +976,65 @@ export const THEMES: Record<string, ChaseTheme> = {
       returnVerb: '大軍壓境',
     },
   },
+
+  /** 單車競速大軍 · 夜間職業集團催促讓道 */
+  peloton: {
+    id: 'peloton',
+    label: '單車競速大軍',
+    description: '夜間繞圈賽 · 職業集團催促讓道',
+    chaser: {
+      name: '單車競速大軍',
+      shortName: '集團',
+      spriteSrc: 'assets/bikini.png',
+      assetAlias: 'chaser-peloton',
+      runFrames: BIKINI_RUN_FRAMES,
+      attackFrames: BIKINI_ATTACK_FRAMES,
+      displayHeight: 238,
+      tint: 0xffffff,
+      scaleMul: 1,
+    },
+    background: {
+      sky: 0x060b1a,
+      skyHaze: 0x132242,
+      farLayer: 0x0e1930,
+      midLayer: 0x162440,
+      road: 0x1c222e,
+      roadEdge: 0x64748b,
+      roadDash: 0xeab308,
+      roadside: 0x0f1520,
+      lamp: 0xfacc15,
+      skyAccent: 0x38bdf8,
+      showMoon: true,
+      showStars: true,
+      showMountains: false,
+      showLamps: true,
+      showForest: false,
+      showCity: true,
+      showCemetery: false,
+      showRuins: false,
+      showFarmland: false,
+      showMountainWorks: false,
+      showFog: false,
+      showFireflies: false,
+      showNeon: true,
+      showFallingLeaves: false,
+      showWillOWisp: false,
+      showUfoLights: false,
+      showDust: true,
+      showHazardBeacons: false,
+      showUrbanStreet: true,
+      showTraditionalAlley: false,
+      showHospital: false,
+      showFireScene: false,
+      showWaterfront: false,
+    },
+    behavior: {
+      animSpeedMul: 1.18,
+      shakeMul: 0.95,
+      restVerb: '輪車',
+      returnVerb: '集團衝刺',
+    },
+  },
 }
 
 export const THEME_LIST: ChaseTheme[] = Object.values(THEMES)
@@ -992,8 +1051,11 @@ export function getTheme(
   const base = (id && THEMES[id]) ? THEMES[id] : THEMES[DEFAULT_THEME_ID]
   if (style === 'modern') return base
 
-  // 復古：路徑 + 像素幀 + 整數倍顯示高；背景／行為沿用（marathon 復古模式安全回退至 foodpanda 像素表）
-  const retroChaserId = base.id === 'marathon' ? 'foodpanda' : base.id
+  // 復古：路徑 + 像素幀 + 整數倍顯示高；背景／行為沿用（群組新主題於復古模式安全回退至既有像素表）
+  const retroChaserId =
+    base.id === 'marathon' ? 'foodpanda'
+      : base.id === 'peloton' ? 'bikini'
+      : base.id
   return {
     ...base,
     chaser: {

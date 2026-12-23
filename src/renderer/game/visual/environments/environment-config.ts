@@ -228,6 +228,20 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
     },
   }),
+  peloton: makeEnv('peloton', {
+    roadStyle: 'urban_wet_asphalt',
+    fogAlpha: 0.14,
+    particleStyles: [
+      { type: 'neon_bokeh', color: 0x38bdf8, density: 0.55, additive: true },
+      { type: 'dust', color: 0xe2e8f0, density: 0.4 },
+    ],
+    ambientEffects: ['stars', 'neon_bokeh', 'dust'],
+    layerAssets: {
+      L1: 'assets/environments/modern/bikini/l1-far.png',
+      L2: 'assets/environments/modern/godzilla/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
+  }),
 }
 
 export function getModernEnvironmentConfig(themeId: string): ModernEnvironmentConfig {
