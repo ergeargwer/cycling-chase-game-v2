@@ -254,6 +254,25 @@ export const THEME_COLOR_PALETTES: Record<string, ThemeColorPalette> = {
       secondaryAccent: 0x38bdf8,
     },
   },
+  marathon: {
+    group: 'urban_neon',
+    environment: {
+      skyTop: 0x070d1e,
+      skyHorizon: 0x162447,
+      farMist: 0x13203d,
+      midTone: 0x182542,
+      roadBase: 0x1e2430,
+      roadEdge: 0x64748b,
+      roadDash: 0xfacc15,
+      roadside: 0x111722,
+    },
+    focalLight: {
+      keyLight: 0xf8fafc,
+      rimLight: 0x38bdf8,
+      lampGlow: 0xfbbf24,
+      secondaryAccent: 0xf43f5e,
+    },
+  },
 }
 
 export function getThemeColorPalette(themeId: string): ThemeColorPalette {

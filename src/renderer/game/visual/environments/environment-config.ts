@@ -214,6 +214,20 @@ export const MODERN_ENVIRONMENTS: Record<string, ModernEnvironmentConfig> = {
       L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
     },
   }),
+  marathon: makeEnv('marathon', {
+    roadStyle: 'urban_wet_asphalt',
+    fogAlpha: 0.14,
+    particleStyles: [
+      { type: 'dust', color: 0xe2e8f0, density: 0.55 },
+      { type: 'neon_bokeh', color: 0x38bdf8, density: 0.45, additive: true },
+    ],
+    ambientEffects: ['stars', 'dust', 'neon_bokeh'],
+    layerAssets: {
+      L1: 'assets/environments/modern/godzilla/l1-far.png',
+      L2: 'assets/environments/modern/godzilla/l2-mid.png',
+      L3: 'assets/environments/modern/foodpanda/l3-lamp.png',
+    },
+  }),
 }
 
 export function getModernEnvironmentConfig(themeId: string): ModernEnvironmentConfig {

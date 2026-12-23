@@ -917,6 +917,65 @@ export const THEMES: Record<string, ChaseTheme> = {
       returnVerb: '追上來了',
     },
   },
+
+  /** 路跑大軍 · 河濱夜間馬拉松（路權爭奪群體遭遇） */
+  marathon: {
+    id: 'marathon',
+    label: '路跑大軍',
+    description: '河濱夜跑 · 路跑大軍搶路權',
+    chaser: {
+      name: '路跑大軍',
+      shortName: '路跑',
+      spriteSrc: 'assets/foodpanda.png',
+      assetAlias: 'chaser-marathon',
+      runFrames: FOODPANDA_RUN_FRAMES,
+      attackFrames: FOODPANDA_ATTACK_FRAMES,
+      displayHeight: 242,
+      tint: 0xffffff,
+      scaleMul: 1,
+    },
+    background: {
+      sky: 0x070d1e,
+      skyHaze: 0x162447,
+      farLayer: 0x101c34,
+      midLayer: 0x182542,
+      road: 0x1e2430,
+      roadEdge: 0x64748b,
+      roadDash: 0xfacc15,
+      roadside: 0x111722,
+      lamp: 0xfbbf24,
+      skyAccent: 0x38bdf8,
+      showMoon: true,
+      showStars: true,
+      showMountains: false,
+      showLamps: true,
+      showForest: false,
+      showCity: true,
+      showCemetery: false,
+      showRuins: false,
+      showFarmland: false,
+      showMountainWorks: false,
+      showFog: false,
+      showFireflies: false,
+      showNeon: true,
+      showFallingLeaves: false,
+      showWillOWisp: false,
+      showUfoLights: false,
+      showDust: true,
+      showHazardBeacons: false,
+      showUrbanStreet: true,
+      showTraditionalAlley: false,
+      showHospital: false,
+      showFireScene: false,
+      showWaterfront: false,
+    },
+    behavior: {
+      animSpeedMul: 1.15,
+      shakeMul: 1.05,
+      restVerb: '補水',
+      returnVerb: '大軍壓境',
+    },
+  },
 }
 
 export const THEME_LIST: ChaseTheme[] = Object.values(THEMES)
@@ -933,16 +992,17 @@ export function getTheme(
   const base = (id && THEMES[id]) ? THEMES[id] : THEMES[DEFAULT_THEME_ID]
   if (style === 'modern') return base
 
-  // 復古：路徑 + 像素幀 + 整數倍顯示高；背景／行為沿用
+  // 復古：路徑 + 像素幀 + 整數倍顯示高；背景／行為沿用（marathon 復古模式安全回退至 foodpanda 像素表）
+  const retroChaserId = base.id === 'marathon' ? 'foodpanda' : base.id
   return {
     ...base,
     chaser: {
       ...base.chaser,
-      spriteSrc: chaserSpriteSrc('retro', base.id, base.chaser.spriteSrc),
+      spriteSrc: chaserSpriteSrc('retro', retroChaserId, base.chaser.spriteSrc),
       assetAlias: styleAssetAlias('retro', base.chaser.assetAlias),
       runFrames: RETRO_RUN_FRAMES,
       attackFrames: RETRO_ATTACK_FRAMES,
-      displayHeight: retroChaserDisplayHeight(base.id),
+      displayHeight: retroChaserDisplayHeight(retroChaserId),
       scaleMul: 1,
     },
   }

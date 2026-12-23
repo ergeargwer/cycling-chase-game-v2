@@ -176,7 +176,7 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
     modernAssetPath: 'assets/characters/modern/godzilla',
     sourceAsset: 'assets/godzilla.png',
     targetDisplayHeight: 345,
-    aspectRatio: 1.38,
+    aspectRatio: 1.35,
     anchor: DEFAULT_ANCHOR,
     baselineOffsetPx: 0,
     frontEdgeOffsetRatio: 0.42,
@@ -637,6 +637,53 @@ export const CHARACTER_MANIFEST: Record<string, CharacterManifestEntry> = {
       ],
     },
   },
+
+  // ── 13. 路跑大軍（河濱馬拉松夜跑群體遭遇）────────────────
+  marathon: {
+    id: 'marathon',
+    role: 'chaser',
+    name: '路跑大軍',
+    shortName: '路跑',
+    tier: 'M',
+    rigType: 'creature_sheet',
+    modernAssetPath: 'assets/characters/modern/marathon',
+    sourceAsset: 'assets/foodpanda.png',
+    targetDisplayHeight: 242,
+    aspectRatio: 1.25,
+    anchor: DEFAULT_ANCHOR,
+    baselineOffsetPx: 0,
+    frontEdgeOffsetRatio: 0.48,
+    labelAnchorYRatio: 1.06,
+    palette: {
+      primary: 0x2563eb,
+      secondary: 0xf43f5e,
+      accentGlow: 0xfacc15, // 夜間路跑螢光運動服＋反光號碼布
+      outlineInk: INK_COLORS.coolOutline,
+    },
+    rimLight: { mode: 'theme', widthPx: 3, alpha: 0.65 },
+    animationStates: [{ name: 'crowd_stride', frameCount: 4, fps: 10, loop: true }],
+    attackStates: [{ name: 'road_rights_surge', frameCount: 4, fps: 13, loop: true }],
+    assetScale: 1,
+    legacy: {
+      spriteSrc: 'assets/foodpanda.png',
+      assetAlias: 'chaser-marathon',
+      legacyDisplayHeight: 280,
+      sheetSize: [1320, 398],
+      primaryFrames: [
+        { x: 16,   y: 5, w: 192, h: 191 },
+        { x: 233,  y: 5, w: 196, h: 192 },
+        { x: 453,  y: 4, w: 194, h: 193 },
+        { x: 676,  y: 5, w: 191, h: 191 },
+        { x: 893,  y: 5, w: 194, h: 192 },
+        { x: 1114, y: 4, w: 193, h: 193 },
+      ],
+      secondaryFrames: [
+        { x: 14,  y: 204, w: 196, h: 190 },
+        { x: 234, y: 205, w: 194, h: 189 },
+        { x: 454, y: 205, w: 195, h: 189 },
+      ],
+    },
+  },
 }
 
 export const CHASER_IDS = [
@@ -652,6 +699,7 @@ export const CHASER_IDS = [
   'ambulance',
   'firetruck',
   'bikini',
+  'marathon',
 ] as const
 
 export type ChaserId = (typeof CHASER_IDS)[number]
